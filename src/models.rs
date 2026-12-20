@@ -26,6 +26,8 @@ pub struct HeroContent {
     pub primary_cta_link: String,
     pub secondary_cta_text: String,
     pub secondary_cta_link: String,
+    #[serde(default)]
+    pub image: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -75,6 +77,10 @@ pub struct WorkItem {
     pub summary: String,
     #[serde(default)]
     pub cover_image: String,
+    #[serde(default)]
+    pub modal_image: String,
+    #[serde(default)]
+    pub modal_images: Vec<String>,
     #[serde(default)]
     pub details: String,
     #[serde(default)]

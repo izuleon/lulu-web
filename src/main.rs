@@ -3,7 +3,9 @@ extern crate rocket;
 
 mod models;
 
-use models::SiteContent;
+use models::{
+    BrandContent, ContactContent, HeroContent, SiteContent,
+};
 use rocket::form::{Form, FromForm};
 use rocket::fs::{FileServer, NamedFile, TempFile};
 use rocket::http::{Cookie, CookieJar, SameSite, Status};
@@ -19,7 +21,6 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::RwLock;
 use uuid::Uuid;
 
-const CONTENT_SEED_PATH: &str = "data/content.json";
 const DB_PATH: &str = "data/hoopoe.db";
 const UPLOADS_DIR: &str = "uploads";
 const SESSION_COOKIE: &str = "hoopoe_session";
@@ -123,13 +124,45 @@ fn init_db() -> (Connection, SiteContent) {
         return (conn, content);
     }
 
-    let raw = fs::read_to_string(CONTENT_SEED_PATH)
-        .unwrap_or_else(|e| panic!("Failed to read seed {}: {}", CONTENT_SEED_PATH, e));
-    let raw = raw.strip_prefix('\u{feff}').unwrap_or(&raw);
-    let content: SiteContent = serde_json::from_str(raw)
-        .unwrap_or_else(|e| panic!("Failed to parse seed {}: {}", CONTENT_SEED_PATH, e));
+    let content = default_content();
     save_content_db(&conn, &content).unwrap_or_else(|e| panic!("Failed to seed SQLite: {}", e));
     (conn, content)
+}
+
+fn default_content() -> SiteContent {
+    SiteContent {
+        brand: BrandContent {
+            name: "HOOPOE PICTURES".to_string(),
+            sub: "BORN FROM STORIES".to_string(),
+        },
+        hero: HeroContent {
+            eyebrow: "Visual Storytelling & Portrait Studio — Jakarta, Indonesia".to_string(),
+            title_line1: "HOOPOE".to_string(),
+            title_line2: "PICTURES".to_string(),
+            tagline: "Visual Born From Stories".to_string(),
+            description: "An exploration of identity, social roles, and human character through portrait photography.".to_string(),
+            primary_cta_text: "Explore Selected Works".to_string(),
+            primary_cta_link: "#work".to_string(),
+            secondary_cta_text: "Let’s Connect".to_string(),
+            secondary_cta_link: "#contact".to_string(),
+            image: String::new(),
+        },
+        sections: vec![],
+        contact: ContactContent {
+            label: "Contact".to_string(),
+            title: "Let’s Connect".to_string(),
+            lead: "Reach out to discuss your project brief.".to_string(),
+            cta_text: "Send a Message".to_string(),
+            cta_link: "#contact".to_string(),
+            location: "Jakarta, Indonesia".to_string(),
+            phone_display: String::new(),
+            phone_link: String::new(),
+            email: String::new(),
+            instagram_handle: String::new(),
+            instagram_link: String::new(),
+        },
+        footer: "© 2026 Hoopoe Pictures".to_string(),
+    }
 }
 
 fn save_content_db(conn: &Connection, content: &SiteContent) -> Result<(), String> {

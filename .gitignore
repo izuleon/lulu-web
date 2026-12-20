@@ -12,4 +12,5 @@
 
 # Local / Antigravity
 .gemini/
+context/
 vps.config.yaml

@@ -241,13 +241,17 @@
             <div class="wf-box text-start">Brand Name &amp; Subtitle</div>
             <div class="wf-box text-end">Nav Links</div>
           </div>
-          <div class="wf-box mb-2" style="max-width:260px;">Eyebrow</div>
-          <div class="wf-box wf-tall mb-2" style="max-width:420px;">Hero Title (Line 1 / Line 2)</div>
-          <div class="wf-box mb-2" style="max-width:300px;">Tagline</div>
-          <div class="wf-box mb-2" style="max-width:520px;">Description</div>
-          <div class="d-flex gap-2">
-            <div class="wf-box">Primary Button</div>
-            <div class="wf-box">Secondary Button</div>
+          <div class="wf-row wf-cols-2 align-items-stretch">
+            <div class="d-flex flex-column gap-2">
+              <div class="wf-box">Eyebrow</div>
+              <div class="wf-box wf-tall">Hero Title (Line 1 / Line 2)</div>
+              <div class="wf-box">Tagline &amp; Description</div>
+              <div class="d-flex gap-2">
+                <div class="wf-box flex-fill">Primary Button</div>
+                <div class="wf-box flex-fill">Secondary Button</div>
+              </div>
+            </div>
+            <div class="wf-box d-flex align-items-center justify-content-center">Hero Portrait<br><span class="opacity-75">4:5 Image</span></div>
           </div>
         `;
       } else if (kind === 'contact') {
@@ -332,6 +336,17 @@
               <div class="col-md-6"><label class="form-label">Primary Button Link</label><input type="text" class="form-control" value="${escapeAttr(content.hero.primary_cta_link)}" oninput="content.hero.primary_cta_link=this.value" /></div>
               <div class="col-md-6"><label class="form-label">Secondary Button Text</label><input type="text" class="form-control" value="${escapeAttr(content.hero.secondary_cta_text)}" oninput="content.hero.secondary_cta_text=this.value" /></div>
               <div class="col-md-6"><label class="form-label">Secondary Button Link</label><input type="text" class="form-control" value="${escapeAttr(content.hero.secondary_cta_link)}" oninput="content.hero.secondary_cta_link=this.value" /></div>
+              <div class="col-12">
+                <label class="form-label">Hero Portrait Image URL (or upload)</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" value="${escapeAttr(content.hero.image || '')}" oninput="content.hero.image=this.value" placeholder="/uploads/hero-portrait.png" />
+                  <label class="btn btn-outline-secondary text-white mb-0">
+                    Upload Image
+                    <input type="file" accept="image/*" class="d-none" onchange="uploadHeroImage(this)" />
+                  </label>
+                </div>
+                ${content.hero.image ? `<img src="${escapeAttr(content.hero.image)}" class="thumb-preview mt-2" alt="Hero Portrait" />` : ''}
+              </div>
             </div>
           </section>
         `;
@@ -444,16 +459,54 @@
               <div class="col-12"><label class="form-label">Modal Overview / Details</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].details=this.value">${escapeAttr(w.details)}</textarea></div>
               <div class="col-md-6"><label class="form-label">Visual Approach</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].approach=this.value">${escapeAttr(w.approach)}</textarea></div>
               <div class="col-md-6"><label class="form-label">Deliverables</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].deliverables=this.value">${escapeAttr(w.deliverables)}</textarea></div>
-              <div class="col-12">
-                <label class="form-label">Cover Image URL (or upload)</label>
+              <div class="col-md-6">
+                <label class="form-label">Card Cover Image URL (or upload)</label>
                 <div class="input-group">
-                  <input type="text" class="form-control" value="${escapeAttr(w.cover_image)}" oninput="content.sections[${idx}].works[${i}].cover_image=this.value" placeholder="/uploads/..." />
+                  <input type="text" class="form-control" value="${escapeAttr(w.cover_image || '')}" oninput="content.sections[${idx}].works[${i}].cover_image=this.value" placeholder="/uploads/..." />
                   <label class="btn btn-outline-secondary text-white mb-0">
-                    Upload Image
-                    <input type="file" accept="image/*" class="d-none" onchange="uploadWorkImage(this, ${idx}, ${i})" />
+                    Upload
+                    <input type="file" accept="image/*" class="d-none" onchange="uploadWorkImage(this, ${idx}, ${i}, 'cover_image')" />
                   </label>
                 </div>
                 ${w.cover_image ? `<img src="${escapeAttr(w.cover_image)}" class="thumb-preview mt-2" alt="" />` : ''}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Fallback Modal Image URL (optional)</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" value="${escapeAttr(w.modal_image || '')}" oninput="content.sections[${idx}].works[${i}].modal_image=this.value" placeholder="Used if carousel slides are empty" />
+                  <label class="btn btn-outline-secondary text-white mb-0">
+                    Upload
+                    <input type="file" accept="image/*" class="d-none" onchange="uploadWorkImage(this, ${idx}, ${i}, 'modal_image')" />
+                  </label>
+                </div>
+                ${w.modal_image ? `<img src="${escapeAttr(w.modal_image)}" class="thumb-preview mt-2" alt="" />` : ''}
+              </div>
+              <div class="col-12">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <label class="form-label mb-0">Modal Carousel Slides (${(w.modal_images || []).length})</label>
+                  <div class="d-flex gap-2">
+                    <label class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white mb-0">
+                      + Upload Slide
+                      <input type="file" accept="image/*" class="d-none" multiple onchange="uploadGallerySlides(this, ${idx}, ${i})" />
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" onclick="addGallerySlideUrl(${idx}, ${i})">+ Add URL</button>
+                  </div>
+                </div>
+                ${(w.modal_images || []).length ? `
+                  <div class="d-flex flex-wrap gap-2">
+                    ${(w.modal_images || []).map((url, sIdx) => `
+                      <div class="border border-secondary rounded p-2 d-flex flex-column gap-1" style="width: 148px; background:#161616;">
+                        ${url ? `<img src="${escapeAttr(url)}" style="width:100%; height:84px; object-fit:cover; border-radius:4px;" alt="Slide ${sIdx + 1}" />` : `<div class="small text-secondary text-center py-4">Empty URL</div>`}
+                        <input type="text" class="form-control form-control-sm" value="${escapeAttr(url)}" oninput="content.sections[${idx}].works[${i}].modal_images[${sIdx}]=this.value" placeholder="/uploads/..." />
+                        <div class="d-flex justify-content-between gap-1">
+                          <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-0 text-white" ${sIdx === 0 ? 'disabled' : ''} onclick="moveGallerySlide(${idx}, ${i}, ${sIdx}, -1)">←</button>
+                          <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-0 text-white" ${sIdx === w.modal_images.length - 1 ? 'disabled' : ''} onclick="moveGallerySlide(${idx}, ${i}, ${sIdx}, 1)">→</button>
+                          <button type="button" class="btn btn-sm btn-outline-danger px-2 py-0" onclick="content.sections[${idx}].works[${i}].modal_images.splice(${sIdx},1); renderEditor();">×</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<div class="small text-secondary">No carousel slides yet. Falls back to the modal or cover image.</div>`}
               </div>
             </div>
           </div>
@@ -560,6 +613,8 @@
         title: 'New Project',
         summary: '',
         cover_image: '',
+        modal_image: '',
+        modal_images: [],
         details: '',
         approach: '',
         deliverables: '',
@@ -576,7 +631,7 @@
       renderEditor();
     }
 
-    async function uploadWorkImage(input, secIdx, workIdx) {
+    async function uploadHeroImage(input) {
       const file = input.files[0];
       if (!file) return;
       const fd = new FormData();
@@ -584,11 +639,68 @@
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) {
-        content.sections[secIdx].works[workIdx].cover_image = data.url;
+        content.hero.image = data.url;
+        renderEditor();
+        showToast('Hero portrait uploaded! Click "Save Changes" to persist.');
+      } else {
+        showToast(data.message || 'Upload failed', 'err');
+      }
+    }
+
+    async function uploadWorkImage(input, secIdx, workIdx, field = 'cover_image') {
+      const file = input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        content.sections[secIdx].works[workIdx][field] = data.url;
         renderEditor();
         showToast('Image uploaded! Click "Save Changes" to persist.');
       } else {
         showToast(data.message || 'Upload failed', 'err');
+      }
+    }
+
+    function addGallerySlideUrl(secIdx, workIdx) {
+      const w = content.sections[secIdx].works[workIdx];
+      w.modal_images = w.modal_images || [];
+      w.modal_images.push('');
+      renderEditor();
+    }
+
+    function moveGallerySlide(secIdx, workIdx, slideIdx, dir) {
+      const arr = content.sections[secIdx].works[workIdx].modal_images;
+      const target = slideIdx + dir;
+      if (!arr || target < 0 || target >= arr.length) return;
+      const tmp = arr[slideIdx];
+      arr[slideIdx] = arr[target];
+      arr[target] = tmp;
+      renderEditor();
+    }
+
+    async function uploadGallerySlides(input, secIdx, workIdx) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const w = content.sections[secIdx].works[workIdx];
+      w.modal_images = w.modal_images || [];
+      let uploaded = 0;
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.url) {
+          w.modal_images.push(data.url);
+          uploaded++;
+        }
+      }
+      renderEditor();
+      if (uploaded) {
+        showToast(`Uploaded ${uploaded} slide(s)! Click "Save Changes" to persist.`);
+      } else {
+        showToast('Failed to upload slide(s).', 'err');
       }
     }
 

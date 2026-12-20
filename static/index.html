@@ -33,13 +33,22 @@
     <!-- Static Top Section: Hero -->
     <section class="hero">
       <div class="container">
-        <div class="eyebrow" id="heroEyebrow"></div>
-        <h1 id="heroTitle"></h1>
-        <div class="hero-tagline" id="heroTagline"></div>
-        <p class="hero-desc mb-4" id="heroDesc"></p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="#work" class="btn btn-light rounded-pill px-4 py-2 fw-medium" id="heroPrimaryCta"></a>
-          <a href="#contact" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-medium text-white" id="heroSecondaryCta"></a>
+        <div class="row align-items-center g-5">
+          <div class="col-12 col-lg-7" id="heroTextCol">
+            <div class="eyebrow" id="heroEyebrow"></div>
+            <h1 id="heroTitle"></h1>
+            <div class="hero-tagline" id="heroTagline"></div>
+            <p class="hero-desc mb-4" id="heroDesc"></p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="#work" class="btn btn-light rounded-pill px-4 py-2 fw-medium" id="heroPrimaryCta"></a>
+              <a href="#contact" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-medium text-white" id="heroSecondaryCta"></a>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5" id="heroImageCol" style="display:none;">
+            <div class="hero-portrait-wrap ms-lg-auto">
+              <img id="heroImage" class="hero-portrait" alt="Hero Portrait" />
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -99,7 +108,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <img id="modalCover" class="modal-cover mb-3" style="display:none;" alt="" />
+          <div id="modalMedia" class="mb-3" style="display:none;"></div>
           <div class="modal-meta d-flex flex-wrap gap-4 py-3 mb-3">
             <div>
               <span class="modal-meta-label d-block">Client</span>
@@ -285,13 +294,46 @@
       el('modalYear').textContent = w.year || '—';
       el('modalDetails').textContent = w.details || w.summary || '';
 
-      const cover = el('modalCover');
-      if (w.cover_image) {
-        cover.src = w.cover_image;
-        cover.alt = w.title;
-        cover.style.display = 'block';
+      const mediaWrap = el('modalMedia');
+      const images = (w.modal_images && w.modal_images.length)
+        ? w.modal_images.filter(Boolean)
+        : (w.modal_image ? [w.modal_image] : (w.cover_image ? [w.cover_image] : []));
+
+      if (images.length > 1) {
+        const indicators = images.map((_, i) => `
+          <button type="button" data-bs-target="#modalCarousel" data-bs-slide-to="${i}" class="${i === 0 ? 'active' : ''}" aria-current="${i === 0 ? 'true' : 'false'}" aria-label="Slide ${i + 1}"></button>
+        `).join('');
+        const slides = images.map((src, i) => `
+          <div class="carousel-item ${i === 0 ? 'active' : ''}">
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(w.title)} — ${i + 1}" />
+          </div>
+        `).join('');
+        mediaWrap.innerHTML = `
+          <div id="modalCarousel" class="carousel slide modal-carousel position-relative" data-bs-ride="false" data-bs-touch="true">
+            <div class="modal-slide-counter" id="modalSlideCounter">1 / ${images.length}</div>
+            <div class="carousel-indicators">${indicators}</div>
+            <div class="carousel-inner">${slides}</div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#modalCarousel" data-bs-slide="prev" aria-label="Previous">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#modalCarousel" data-bs-slide="next" aria-label="Next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        `;
+        const carouselEl = el('modalCarousel');
+        new bootstrap.Carousel(carouselEl, { interval: false, ride: false, touch: true });
+        carouselEl.addEventListener('slid.bs.carousel', e => {
+          const counter = el('modalSlideCounter');
+          if (counter) counter.textContent = `${e.to + 1} / ${images.length}`;
+        });
+        mediaWrap.style.display = 'block';
+      } else if (images.length === 1) {
+        mediaWrap.innerHTML = `<img src="${escapeHtml(images[0])}" class="modal-cover" alt="${escapeHtml(w.title)}" />`;
+        mediaWrap.style.display = 'block';
       } else {
-        cover.style.display = 'none';
+        mediaWrap.innerHTML = '';
+        mediaWrap.style.display = 'none';
       }
 
       const approachWrap = el('modalApproachWrap');
@@ -334,6 +376,19 @@
       el('heroPrimaryCta').href = data.hero.primary_cta_link;
       el('heroSecondaryCta').textContent = data.hero.secondary_cta_text;
       el('heroSecondaryCta').href = data.hero.secondary_cta_link;
+
+      const heroImgCol = el('heroImageCol');
+      const heroTextCol = el('heroTextCol');
+      if (data.hero.image) {
+        el('heroImage').src = data.hero.image;
+        heroImgCol.style.display = 'block';
+        heroTextCol.classList.remove('col-lg-12');
+        heroTextCol.classList.add('col-lg-7');
+      } else {
+        heroImgCol.style.display = 'none';
+        heroTextCol.classList.remove('col-lg-7');
+        heroTextCol.classList.add('col-lg-12');
+      }
 
       el('dynamicSections').innerHTML = (data.sections || [])
         .map((sec, idx) => renderSection(sec, idx))
