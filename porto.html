@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoopoe Pictures — Visual Born From Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --bg-card: #161616;
+      --border: #2a2a2a;
+      --text: #f5f5f5;
+      --text-muted: #a3a3a3;
+      --accent: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 15, 15, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 0;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 6rem 0 5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 4.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-tagline {
+      font-size: 0.85rem;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .hero-desc {
+      max-width: 600px;
+      font-size: 1.05rem;
+      color: #d4d4d4;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.85rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f0f0f;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+    }
+
+    /* Sections */
+    section {
+      padding: 5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      max-width: 820px;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-lead {
+      max-width: 680px;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Process Grid */
+    .process-header {
+      margin-top: 3.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+    }
+
+    .card-num {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.75rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Portfolio Filters & Grid */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 2rem 0;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--accent);
+      color: #0f0f0f;
+      border-color: var(--accent);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .work-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .work-card:hover {
+      border-color: #555;
+    }
+
+    .work-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .work-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .work-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .work-link {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2.5rem;
+    }
+
+    /* Contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+
+    .contact-item-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .contact-item-value {
+      font-size: 0.98rem;
+    }
+
+    footer {
+      padding: 2.5rem 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        gap: 1rem;
+        font-size: 0.8rem;
+      }
+      .hero-tagline {
+        letter-spacing: 0.25em;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-name">HOOPOE PICTURES</span>
+        <span class="brand-sub">BORN FROM STORIES</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#about">About Us</a>
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">Visual Storytelling &amp; Portrait Studio — Jakarta, Indonesia</div>
+        <h1>HOOPOE<br />PICTURES</h1>
+        <div class="hero-tagline">Visual Born From Stories</div>
+        <p class="hero-desc">
+          An exploration of identity, social roles, and human character through portrait
+          photography—crafted for public figures, institutions, and meaningful campaigns.
+        </p>
+        <div class="cta-group">
+          <a href="#work" class="btn btn-primary">Explore Selected Works</a>
+          <a href="#contact" class="btn btn-outline">Let’s Connect</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Us -->
+    <section id="about">
+      <div class="container">
+        <div class="section-label">01 — About Us</div>
+        <h2 class="section-title">
+          Every face carries an unwritten narrative shaped by place, culture, and daily life.
+        </h2>
+        <p class="section-lead">
+          Portrait photography, at its core, is a lens to understand human identity, emotional
+          expression, and the subtle roles individuals play within the spaces they inhabit.
+        </p>
+        <p class="section-lead">
+          Through a thoughtful and observant approach, we look beyond the surface to reveal
+          authentic human realities. Each photograph is crafted to celebrate individual character
+          while preserving a piece of broader culture, resulting in visual stories that are
+          grounded, meaningful, and timeless.
+        </p>
+
+        <div class="process-header">
+          <div class="section-label">What We Execute</div>
+          <h3>Our Process</h3>
+        </div>
+        <div class="process-grid">
+          <div class="card">
+            <div class="card-num">01</div>
+            <h3>Research</h3>
+            <p>
+              Conducting research on existing visuals, cultural context, and human dynamics to
+              gain deep insights into the subject and align the narrative with the client’s goals
+              and messaging.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-num">02</div>
+            <h3>Planning</h3>
+            <p>
+              Engaging in close discussion to present concept-driven portrait solutions grounded
+              in human context, alongside detailed schedules, styling, and production planning.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-num">03</div>
+            <h3>Development</h3>
+            <p>
+              Bringing portrait concepts and production plans to life, keeping every step on
+              schedule to deliver high-quality, story-driven, and aesthetic visuals.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-num">04</div>
+            <h3>Feedback &amp; Review</h3>
+            <p>
+              Gathering feedback and evaluations on the process and deliverables, conducting a
+              final review so every detail is optimized and aligned with expectations.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Works -->
+    <section id="work">
+      <div class="container">
+        <div class="section-label">02 — Selected Works</div>
+        <h2 class="section-title">Work &amp; Portfolio</h2>
+        <p class="section-lead">
+          Select any project to open a detailed view covering context, visual approach, and
+          production deliverables.
+        </p>
+
+        <div class="filters">
+          <button class="filter-btn active" onclick="filterWork('all', this)">All Projects</button>
+          <button class="filter-btn" onclick="filterWork('campaign', this)">Campaign &amp; Documentary</button>
+          <button class="filter-btn" onclick="filterWork('portrait', this)">Personal &amp; Executive Portrait</button>
+          <button class="filter-btn" onclick="filterWork('event', this)">Event &amp; Institutional</button>
+        </div>
+
+        <div class="work-grid" id="workGrid">
+          <article class="work-card" data-category="campaign">
+            <div>
+              <div class="work-tag">Campaign &amp; Advocacy</div>
+              <h3>What If? — Campaign “Pangan Sehat”</h3>
+              <p>
+                A satirical visual critique of commercial advertising for products high in sugar,
+                salt, and fat, exhibited at JIPFEST.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="campaign">
+            <div>
+              <div class="work-tag">Industrial Documentary</div>
+              <h3>EK Lime Factory Calendar</h3>
+              <p>
+                Documenting nearly six decades of traditional lime production in Tasikmalaya and
+                the loyal workers behind it.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="event">
+            <div>
+              <div class="work-tag">Event &amp; Speaker Portrait</div>
+              <h3>National Training: Forum Indonesia Muda</h3>
+              <p>
+                Documenting the national training event and capturing speaker portraits for reports
+                and social media content.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">Portrait Case Study</div>
+              <h3>Putri Melta Sari — Understated Sustainability</h3>
+              <p>
+                A detail-oriented portrait study expressing a genuine, grounded sustainability
+                narrative without over-signaling.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">On-Location &amp; Mobile Studio</div>
+              <h3>La Ode Safiul Akbar — Environmental &amp; Studio</h3>
+              <p>
+                Flexible on-location environmental portraiture paired with a complete mobile studio
+                setup and digital imaging.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">Executive Portrait</div>
+              <h3>Ayub D.P. Junus — Executive &amp; Transparent Assets</h3>
+              <p>
+                Executive visual styles aligned with the intended impression, delivered with
+                transparent-background assets.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">Executive Portrait</div>
+              <h3>Pandu Kartika — Leadership Portrait</h3>
+              <p>
+                Editorial studio portraiture balancing executive authority with an approachable
+                human presence.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">Professional Portrait</div>
+              <h3>Disya Arinda — Versatile Multi-Crop Series</h3>
+              <p>
+                High-resolution images versatile for various crop sizes and multi-platform media
+                use.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">Stock Portrait Session</div>
+              <h3>Ust. Adriano Rusfi — Multi-Outfit Stock Images</h3>
+              <p>
+                One photoshoot session with multiple outfit changes—each styled to fit personality
+                or public role.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="event">
+            <div>
+              <div class="work-tag">Institutional Documentation</div>
+              <h3>Institut Ibu Profesional</h3>
+              <p>
+                Community and institutional event documentation reinforcing authentic organizational
+                storytelling.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+
+          <article class="work-card" data-category="portrait">
+            <div>
+              <div class="work-tag">Leadership &amp; Coaching</div>
+              <h3>Dr. Surya Kresnanda — Elite Circle</h3>
+              <p>
+                Leadership and executive coaching portraiture crafted for personal branding and
+                program materials.
+              </p>
+            </div>
+            <a href="#contact" class="work-link">View Details →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+      <div class="container">
+        <div class="section-label">03 — Services</div>
+        <h2 class="section-title">What We Offer</h2>
+        <p class="section-lead">
+          Tailored visual production across individual portraiture, public advocacy campaigns,
+          corporate documentation, and long-form storytelling.
+        </p>
+
+        <div class="services-grid">
+          <div class="card">
+            <div class="card-num">01</div>
+            <h3>Personal Portrait</h3>
+            <p>Individual portraiture for personal branding, public figures, and multi-style portfolios.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">02</div>
+            <h3>Campaign</h3>
+            <p>Story-driven imagery for social advocacy, public communication, and thematic campaigns.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">03</div>
+            <h3>Company Profile</h3>
+            <p>Documentation of workspaces, team culture, and organizational visual identity.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">04</div>
+            <h3>Annual Report</h3>
+            <p>Editorial and corporate photography crafted for institutional annual reports.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">05</div>
+            <h3>Stock Photo</h3>
+            <p>Original, brand-aligned image libraries built for ongoing digital and print use.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">06</div>
+            <h3>BOD</h3>
+            <p>Executive and board-of-directors portraits with composed, authoritative lighting.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">07</div>
+            <h3>Employee / ID Card</h3>
+            <p>Consistent, natural, high-volume employee portrait sessions for organizations.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">08</div>
+            <h3>Documentary</h3>
+            <p>Visual narratives capturing communities, traditions, industrial spaces, and live events.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-label">04 — Contact</div>
+        <h2 class="section-title">Let’s Connect</h2>
+        <p class="section-lead">
+          Reach out to discuss your project brief, visual direction, and production schedule
+          directly with Hoopoe Pictures.
+        </p>
+
+        <div style="margin: 2rem 0;">
+          <a href="https://wa.me/62895320005454" target="_blank" rel="noopener" class="btn btn-primary">
+            Send a Message via WhatsApp
+          </a>
+        </div>
+
+        <div class="contact-grid">
+          <div>
+            <div class="contact-item-label">Location</div>
+            <div class="contact-item-value">Tanjung Barat, South Jakarta</div>
+          </div>
+          <div>
+            <div class="contact-item-label">Phone / WhatsApp</div>
+            <div class="contact-item-value">
+              <a href="https://wa.me/62895320005454" target="_blank" rel="noopener">+62 895-3200-05454</a>
+            </div>
+          </div>
+          <div>
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-value">
+              <a href="mailto:daffa.sahmillah@gmail.com">daffa.sahmillah@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="contact-item-label">Instagram</div>
+            <div class="contact-item-value">
+              <a href="https://instagram.com/luluazmis" target="_blank" rel="noopener">@luluazmis</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 Hoopoe Pictures — Visual Born From Stories. Portrait &amp; Visual Storytelling Studio, Jakarta.
+    </div>
+  </footer>
+
+  <script>
+    function filterWork(category, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.work-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

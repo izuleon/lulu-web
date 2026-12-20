@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoopoe Pictures — CMS Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+
+  <!-- Login View -->
+  <div class="min-vh-100 d-flex align-items-center justify-content-center p-3" id="loginView">
+    <div class="card hoopoe-card p-4" style="width: min(400px, 100%);">
+      <div class="card-body">
+        <h1 class="h4 mb-1" style="letter-spacing: 0.08em;">HOOPOE CMS</h1>
+        <p class="text-secondary small mb-4">Sign in to manage portfolio content, sections, services, and contact details.</p>
+        <form onsubmit="handleLogin(event)">
+          <div class="mb-3">
+            <label for="loginPassword" class="form-label">Admin Password</label>
+            <input type="password" class="form-control" id="loginPassword" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-light rounded-pill w-100 fw-medium">Sign In</button>
+          <div class="text-danger small mt-2" id="loginError"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="appView" style="display:none;">
+    <header class="topbar sticky-top py-2 px-3 px-md-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-3">
+          <span class="topbar-brand">HOOPOE PICTURES CMS</span>
+          <a href="/" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill text-white">View Site ↗</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-light rounded-pill px-3 fw-medium" onclick="saveAll()">Save Changes</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" onclick="pwModal.show()">Password</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" onclick="handleLogout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container py-4 mb-5" style="max-width: 1120px;">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="nav nav-pills pill-tabs" id="adminTabs" role="tablist">
+          <div class="pill-slider" id="pillSlider"></div>
+          <div id="adminTabButtons" class="d-flex flex-wrap gap-1 position-relative" style="z-index:1;"></div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="small text-secondary" id="sectionCounter">0 / 10 sections</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" id="addSectionBtn" onclick="addSectionModal.show()">+ Add Section</button>
+        </div>
+      </div>
+
+      <div id="editorArea"></div>
+    </main>
+  </div>
+
+  <!-- Add Section Modal -->
+  <div class="modal fade" id="addSectionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content hoopoe-card">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title h6 mb-0">Add Dynamic Section (Max 10)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body d-grid gap-2">
+          <button type="button" class="btn btn-outline-secondary text-start text-white p-3" onclick="addSection('about')">
+            <div class="fw-semibold">Story &amp; Highlights</div>
+            <div class="small text-secondary">Editorial paragraphs with an optional row of numbered step or highlight cards.</div>
+          </button>
+          <button type="button" class="btn btn-outline-secondary text-start text-white p-3" onclick="addSection('works')">
+            <div class="fw-semibold">Filterable Showcase</div>
+            <div class="small text-secondary">Categorized card grid with animated pill filters, cover images, and detail modals.</div>
+          </button>
+          <button type="button" class="btn btn-outline-secondary text-start text-white p-3" onclick="addSection('services')">
+            <div class="fw-semibold">Card Grid</div>
+            <div class="small text-secondary">Responsive multi-column grid of numbered cards with title and short copy.</div>
+          </button>
+          <button type="button" class="btn btn-outline-secondary text-start text-white p-3" onclick="addSection('text')">
+            <div class="fw-semibold">Text Block</div>
+            <div class="small text-secondary">Minimal section with an eyebrow label, heading, lead line, and body paragraphs.</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal fade" id="pwModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content hoopoe-card">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title h6 mb-0">Change Admin Password</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form onsubmit="handleChangePassword(event)">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Current Password</label>
+              <input type="password" class="form-control" id="currentPw" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">New Password (min 6 chars)</label>
+              <input type="password" class="form-control" id="newPw" minlength="6" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Confirm New Password</label>
+              <input type="password" class="form-control" id="confirmPw" minlength="6" required />
+            </div>
+            <div class="text-danger small mt-2" id="pwError"></div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-light rounded-pill px-3 fw-medium">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center border" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastBody">Saved!</div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const MAX_SECTIONS = 10;
+    let content = null;
+    let activeTab = 'hero'; // 'hero' | 'contact' | 'sec:<index>'
+    const $ = id => document.getElementById(id);
+    const toastEl = $('liveToast');
+    const toastInstance = new bootstrap.Toast(toastEl, { delay: 2800 });
+    const addSectionModal = new bootstrap.Modal(document.getElementById('addSectionModal'));
+    const pwModal = new bootstrap.Modal(document.getElementById('pwModal'));
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      $('pwError').textContent = '';
+      const current_password = $('currentPw').value;
+      const new_password = $('newPw').value;
+      const confirm_password = $('confirmPw').value;
+      if (new_password !== confirm_password) {
+        $('pwError').textContent = 'New passwords do not match.';
+        return;
+      }
+      const res = await fetch('/api/admin/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_password, new_password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        $('currentPw').value = '';
+        $('newPw').value = '';
+        $('confirmPw').value = '';
+        pwModal.hide();
+        showToast('Password updated in SQLite!');
+      } else {
+        $('pwError').textContent = data.message || 'Failed to update password.';
+      }
+    }
+
+    function showToast(msg, type = 'ok') {
+      $('toastBody').textContent = msg;
+      toastEl.classList.remove('border-success', 'border-danger');
+      toastEl.classList.add(type === 'err' ? 'border-danger' : 'border-success');
+      toastInstance.show();
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function movePillSlider(btn) {
+      const container = $('adminTabs');
+      const slider = $('pillSlider');
+      if (!container || !slider || !btn) return;
+      const cRect = container.getBoundingClientRect();
+      const bRect = btn.getBoundingClientRect();
+      slider.style.width = `${bRect.width}px`;
+      slider.style.height = `${bRect.height}px`;
+      slider.style.transform = `translate(${bRect.left - cRect.left}px, ${bRect.top - cRect.top}px)`;
+    }
+
+    window.addEventListener('resize', () => {
+      const active = document.querySelector('#adminTabs .nav-link.active');
+      if (active) movePillSlider(active);
+    });
+
+    function selectTab(tabKey) {
+      activeTab = tabKey;
+      renderTabs();
+      renderEditor();
+    }
+
+    function renderTabs() {
+      const secs = content.sections || [];
+      $('sectionCounter').textContent = `${secs.length} / ${MAX_SECTIONS} sections`;
+      $('addSectionBtn').disabled = secs.length >= MAX_SECTIONS;
+
+      const tabItems = [
+        { key: 'hero', label: 'Brand & Hero' },
+        ...secs.map((s, i) => ({ key: `sec:${i}`, label: s.nav_label || s.title || `Section ${i + 1}` })),
+        { key: 'contact', label: 'Contact & Footer' },
+      ];
+
+      $('adminTabButtons').innerHTML = tabItems.map(t => `
+        <button type="button" class="nav-link ${activeTab === t.key ? 'active' : ''}" onclick="selectTab('${t.key}')">
+          ${escapeAttr(t.label)}
+        </button>
+      `).join('');
+
+      requestAnimationFrame(() => {
+        const active = document.querySelector('#adminTabs .nav-link.active');
+        if (active) movePillSlider(active);
+      });
+    }
+
+    function renderWireframe(kind) {
+      let inner = '';
+      if (kind === 'hero') {
+        inner = `
+          <div class="wf-row wf-cols-2 mb-2">
+            <div class="wf-box text-start">Brand Name &amp; Subtitle</div>
+            <div class="wf-box text-end">Nav Links</div>
+          </div>
+          <div class="wf-box mb-2" style="max-width:260px;">Eyebrow</div>
+          <div class="wf-box wf-tall mb-2" style="max-width:420px;">Hero Title (Line 1 / Line 2)</div>
+          <div class="wf-box mb-2" style="max-width:300px;">Tagline</div>
+          <div class="wf-box mb-2" style="max-width:520px;">Description</div>
+          <div class="d-flex gap-2">
+            <div class="wf-box">Primary Button</div>
+            <div class="wf-box">Secondary Button</div>
+          </div>
+        `;
+      } else if (kind === 'contact') {
+        inner = `
+          <div class="wf-box mb-2" style="max-width:200px;">Section Label</div>
+          <div class="wf-box mb-2" style="max-width:360px;">Section Title &amp; Lead</div>
+          <div class="wf-box mb-3" style="max-width:200px;">CTA Button</div>
+          <div class="wf-row wf-cols-4 mb-3">
+            <div class="wf-box">Location</div>
+            <div class="wf-box">Phone</div>
+            <div class="wf-box">Email</div>
+            <div class="wf-box">Instagram</div>
+          </div>
+          <div class="wf-box">Footer Text</div>
+        `;
+      } else if (kind === 'about') {
+        inner = `
+          <div class="wf-box mb-2" style="max-width:200px;">Section Label</div>
+          <div class="wf-box mb-2" style="max-width:440px;">Section Title</div>
+          <div class="wf-box wf-tall mb-3">Lead &amp; Body Paragraphs</div>
+          <div class="wf-box mb-2" style="max-width:240px;">Process Eyebrow &amp; Heading</div>
+          <div class="wf-row wf-cols-4">
+            <div class="wf-box wf-tall">Step 01</div>
+            <div class="wf-box wf-tall">Step 02</div>
+            <div class="wf-box wf-tall">Step 03</div>
+            <div class="wf-box wf-tall">Step 04</div>
+          </div>
+        `;
+      } else if (kind === 'works') {
+        inner = `
+          <div class="wf-box mb-2" style="max-width:200px;">Section Label</div>
+          <div class="wf-box mb-2" style="max-width:400px;">Section Title &amp; Lead</div>
+          <div class="wf-box mb-3" style="max-width:460px;">Animated Pill Filter Bar</div>
+          <div class="wf-row wf-cols-3">
+            <div class="wf-box wf-tall">Card + Image<br><span class="opacity-75">Opens Modal</span></div>
+            <div class="wf-box wf-tall">Card + Image<br><span class="opacity-75">Opens Modal</span></div>
+            <div class="wf-box wf-tall">Card + Image<br><span class="opacity-75">Opens Modal</span></div>
+          </div>
+        `;
+      } else if (kind === 'services') {
+        inner = `
+          <div class="wf-box mb-2" style="max-width:200px;">Section Label</div>
+          <div class="wf-box mb-2" style="max-width:400px;">Section Title &amp; Lead</div>
+          <div class="wf-row wf-cols-4">
+            <div class="wf-box wf-tall">Card 01</div>
+            <div class="wf-box wf-tall">Card 02</div>
+            <div class="wf-box wf-tall">Card 03</div>
+            <div class="wf-box wf-tall">Card 04</div>
+          </div>
+        `;
+      } else {
+        inner = `
+          <div class="wf-box mb-2" style="max-width:200px;">Section Label</div>
+          <div class="wf-box mb-2" style="max-width:420px;">Section Title</div>
+          <div class="wf-box mb-2" style="max-width:520px;">Lead Line</div>
+          <div class="wf-box wf-tall">Body Paragraphs</div>
+        `;
+      }
+      return `
+        <div class="wireframe-wrap mb-4">
+          <div class="wireframe-caption">Layout Preview</div>
+          ${inner}
+        </div>
+      `;
+    }
+
+    function renderEditor() {
+      if (activeTab === 'hero') {
+        $('editorArea').innerHTML = `
+          <section class="card hoopoe-card p-4">
+            <h2 class="h5 mb-3">Brand &amp; Hero <span class="badge text-bg-secondary ms-2 fw-normal">Static Top</span></h2>
+            ${renderWireframe('hero')}
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Brand Name</label><input type="text" class="form-control" value="${escapeAttr(content.brand.name)}" oninput="content.brand.name=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Brand Subtitle</label><input type="text" class="form-control" value="${escapeAttr(content.brand.sub)}" oninput="content.brand.sub=this.value" /></div>
+              <div class="col-12"><label class="form-label">Hero Eyebrow</label><input type="text" class="form-control" value="${escapeAttr(content.hero.eyebrow)}" oninput="content.hero.eyebrow=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Hero Title Line 1</label><input type="text" class="form-control" value="${escapeAttr(content.hero.title_line1)}" oninput="content.hero.title_line1=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Hero Title Line 2</label><input type="text" class="form-control" value="${escapeAttr(content.hero.title_line2)}" oninput="content.hero.title_line2=this.value" /></div>
+              <div class="col-12"><label class="form-label">Hero Tagline</label><input type="text" class="form-control" value="${escapeAttr(content.hero.tagline)}" oninput="content.hero.tagline=this.value" /></div>
+              <div class="col-12"><label class="form-label">Hero Description</label><textarea class="form-control" rows="3" oninput="content.hero.description=this.value">${escapeAttr(content.hero.description)}</textarea></div>
+              <div class="col-md-6"><label class="form-label">Primary Button Text</label><input type="text" class="form-control" value="${escapeAttr(content.hero.primary_cta_text)}" oninput="content.hero.primary_cta_text=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Primary Button Link</label><input type="text" class="form-control" value="${escapeAttr(content.hero.primary_cta_link)}" oninput="content.hero.primary_cta_link=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Secondary Button Text</label><input type="text" class="form-control" value="${escapeAttr(content.hero.secondary_cta_text)}" oninput="content.hero.secondary_cta_text=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Secondary Button Link</label><input type="text" class="form-control" value="${escapeAttr(content.hero.secondary_cta_link)}" oninput="content.hero.secondary_cta_link=this.value" /></div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (activeTab === 'contact') {
+        $('editorArea').innerHTML = `
+          <section class="card hoopoe-card p-4">
+            <h2 class="h5 mb-3">Contact &amp; Footer <span class="badge text-bg-secondary ms-2 fw-normal">Static Bottom</span></h2>
+            ${renderWireframe('contact')}
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Section Label</label><input type="text" class="form-control" value="${escapeAttr(content.contact.label)}" oninput="content.contact.label=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Section Title</label><input type="text" class="form-control" value="${escapeAttr(content.contact.title)}" oninput="content.contact.title=this.value" /></div>
+              <div class="col-12"><label class="form-label">Section Lead</label><textarea class="form-control" rows="2" oninput="content.contact.lead=this.value">${escapeAttr(content.contact.lead)}</textarea></div>
+              <div class="col-md-6"><label class="form-label">CTA Button Text</label><input type="text" class="form-control" value="${escapeAttr(content.contact.cta_text)}" oninput="content.contact.cta_text=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">CTA Button Link</label><input type="text" class="form-control" value="${escapeAttr(content.contact.cta_link)}" oninput="content.contact.cta_link=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Location</label><input type="text" class="form-control" value="${escapeAttr(content.contact.location)}" oninput="content.contact.location=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" value="${escapeAttr(content.contact.email)}" oninput="content.contact.email=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Phone Display</label><input type="text" class="form-control" value="${escapeAttr(content.contact.phone_display)}" oninput="content.contact.phone_display=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Phone / WhatsApp Link</label><input type="text" class="form-control" value="${escapeAttr(content.contact.phone_link)}" oninput="content.contact.phone_link=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Instagram Handle</label><input type="text" class="form-control" value="${escapeAttr(content.contact.instagram_handle)}" oninput="content.contact.instagram_handle=this.value" /></div>
+              <div class="col-md-6"><label class="form-label">Instagram Link</label><input type="text" class="form-control" value="${escapeAttr(content.contact.instagram_link)}" oninput="content.contact.instagram_link=this.value" /></div>
+              <div class="col-12"><label class="form-label">Footer Text</label><input type="text" class="form-control" value="${escapeAttr(content.footer)}" oninput="content.footer=this.value" /></div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      const idx = parseInt(activeTab.split(':')[1], 10);
+      const sec = content.sections[idx];
+      if (!sec) {
+        selectTab('hero');
+        return;
+      }
+
+      const headerControls = `
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h5 mb-0">
+            ${escapeAttr(sec.nav_label || sec.title || 'Section')}
+            <span class="badge text-bg-dark border border-secondary ms-2 fw-normal text-uppercase" style="font-size:0.65rem;">${escapeAttr(sec.section_type)}</span>
+          </h2>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" ${idx === 0 ? 'disabled' : ''} onclick="moveSection(${idx}, -1)">← Move Left</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" ${idx === content.sections.length - 1 ? 'disabled' : ''} onclick="moveSection(${idx}, 1)">Move Right →</button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="removeSection(${idx})">Remove Section</button>
+          </div>
+        </div>
+      `;
+
+      const commonFields = `
+        <div class="row g-3 mb-3">
+          <div class="col-md-4"><label class="form-label">Nav Label (Tab &amp; Menu)</label><input type="text" class="form-control" value="${escapeAttr(sec.nav_label)}" oninput="content.sections[${idx}].nav_label=this.value; renderTabs();" /></div>
+          <div class="col-md-4"><label class="form-label">Section Anchor ID</label><input type="text" class="form-control" value="${escapeAttr(sec.id)}" oninput="content.sections[${idx}].id=this.value" /></div>
+          <div class="col-md-4"><label class="form-label">Section Label</label><input type="text" class="form-control" value="${escapeAttr(sec.label)}" oninput="content.sections[${idx}].label=this.value" /></div>
+          <div class="col-12"><label class="form-label">Section Title</label><input type="text" class="form-control" value="${escapeAttr(sec.title)}" oninput="content.sections[${idx}].title=this.value" /></div>
+          <div class="col-12"><label class="form-label">Section Lead</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].lead=this.value">${escapeAttr(sec.lead)}</textarea></div>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      if (sec.section_type === 'about') {
+        const stepsHtml = (sec.process || []).map((step, i) => `
+          <div class="card item-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+              <span class="fw-semibold">Step ${escapeAttr(step.num || i + 1)}: ${escapeAttr(step.title)}</span>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="content.sections[${idx}].process.splice(${i},1); renderEditor();">Remove</button>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">Number</label><input type="text" class="form-control" value="${escapeAttr(step.num)}" oninput="content.sections[${idx}].process[${i}].num=this.value" /></div>
+              <div class="col-md-9"><label class="form-label">Title</label><input type="text" class="form-control" value="${escapeAttr(step.title)}" oninput="content.sections[${idx}].process[${i}].title=this.value" /></div>
+              <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].process[${i}].description=this.value">${escapeAttr(step.description)}</textarea></div>
+            </div>
+          </div>
+        `).join('');
+        bodyHtml = `
+          <div class="mb-3">
+            <label class="form-label">Paragraphs (one per line)</label>
+            <textarea class="form-control" rows="4" oninput="content.sections[${idx}].paragraphs=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${escapeAttr((sec.paragraphs || []).join('\n'))}</textarea>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6"><label class="form-label">Process Eyebrow</label><input type="text" class="form-control" value="${escapeAttr(sec.process_label)}" oninput="content.sections[${idx}].process_label=this.value" /></div>
+            <div class="col-md-6"><label class="form-label">Process Heading</label><input type="text" class="form-control" value="${escapeAttr(sec.process_title)}" oninput="content.sections[${idx}].process_title=this.value" /></div>
+          </div>
+          <h3 class="h6 mt-4 mb-3 text-light-emphasis">Process Steps</h3>
+          ${stepsHtml}
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" onclick="addProcessStep(${idx})">+ Add Process Step</button>
+        `;
+      } else if (sec.section_type === 'works') {
+        const catOpts = (sec.work_categories || []).filter(c => c.id !== 'all');
+        const worksHtml = (sec.works || []).map((w, i) => `
+          <div class="card item-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+              <span class="fw-semibold">${escapeAttr(w.title || 'Untitled Project')}</span>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="content.sections[${idx}].works.splice(${i},1); renderEditor();">Remove</button>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Title</label><input type="text" class="form-control" value="${escapeAttr(w.title)}" oninput="content.sections[${idx}].works[${i}].title=this.value" /></div>
+              <div class="col-md-6">
+                <label class="form-label">Category</label>
+                <select class="form-select" onchange="content.sections[${idx}].works[${i}].category=this.value">
+                  ${catOpts.map(c => `<option value="${escapeAttr(c.id)}" ${w.category === c.id ? 'selected' : ''}>${escapeAttr(c.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4"><label class="form-label">Tag</label><input type="text" class="form-control" value="${escapeAttr(w.tag)}" oninput="content.sections[${idx}].works[${i}].tag=this.value" /></div>
+              <div class="col-md-5"><label class="form-label">Client</label><input type="text" class="form-control" value="${escapeAttr(w.client)}" oninput="content.sections[${idx}].works[${i}].client=this.value" /></div>
+              <div class="col-md-3"><label class="form-label">Year</label><input type="text" class="form-control" value="${escapeAttr(w.year)}" oninput="content.sections[${idx}].works[${i}].year=this.value" /></div>
+              <div class="col-12"><label class="form-label">Card Summary</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].summary=this.value">${escapeAttr(w.summary)}</textarea></div>
+              <div class="col-12"><label class="form-label">Modal Overview / Details</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].details=this.value">${escapeAttr(w.details)}</textarea></div>
+              <div class="col-md-6"><label class="form-label">Visual Approach</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].approach=this.value">${escapeAttr(w.approach)}</textarea></div>
+              <div class="col-md-6"><label class="form-label">Deliverables</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].works[${i}].deliverables=this.value">${escapeAttr(w.deliverables)}</textarea></div>
+              <div class="col-12">
+                <label class="form-label">Cover Image URL (or upload)</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" value="${escapeAttr(w.cover_image)}" oninput="content.sections[${idx}].works[${i}].cover_image=this.value" placeholder="/uploads/..." />
+                  <label class="btn btn-outline-secondary text-white mb-0">
+                    Upload Image
+                    <input type="file" accept="image/*" class="d-none" onchange="uploadWorkImage(this, ${idx}, ${i})" />
+                  </label>
+                </div>
+                ${w.cover_image ? `<img src="${escapeAttr(w.cover_image)}" class="thumb-preview mt-2" alt="" />` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+        bodyHtml = `
+          <h3 class="h6 mt-4 mb-3 text-light-emphasis">Projects</h3>
+          ${worksHtml}
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" onclick="addWork(${idx})">+ Add Project</button>
+        `;
+      } else if (sec.section_type === 'services') {
+        const servicesHtml = (sec.services || []).map((s, i) => `
+          <div class="card item-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+              <span class="fw-semibold">${escapeAttr(s.num)} — ${escapeAttr(s.title)}</span>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="content.sections[${idx}].services.splice(${i},1); renderEditor();">Remove</button>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">Number</label><input type="text" class="form-control" value="${escapeAttr(s.num)}" oninput="content.sections[${idx}].services[${i}].num=this.value" /></div>
+              <div class="col-md-9"><label class="form-label">Title</label><input type="text" class="form-control" value="${escapeAttr(s.title)}" oninput="content.sections[${idx}].services[${i}].title=this.value" /></div>
+              <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" rows="2" oninput="content.sections[${idx}].services[${i}].description=this.value">${escapeAttr(s.description)}</textarea></div>
+            </div>
+          </div>
+        `).join('');
+        bodyHtml = `
+          <h3 class="h6 mt-4 mb-3 text-light-emphasis">Service Cards</h3>
+          ${servicesHtml}
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-white" onclick="addService(${idx})">+ Add Service</button>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="mb-3">
+            <label class="form-label">Paragraphs (one per line)</label>
+            <textarea class="form-control" rows="5" oninput="content.sections[${idx}].paragraphs=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${escapeAttr((sec.paragraphs || []).join('\n'))}</textarea>
+          </div>
+        `;
+      }
+
+      $('editorArea').innerHTML = `<section class="card hoopoe-card p-4">${headerControls}${renderWireframe(sec.section_type)}${commonFields}${bodyHtml}</section>`;
+    }
+
+    function addSection(type) {
+      if (content.sections.length >= MAX_SECTIONS) {
+        showToast('Maximum of 10 dynamic sections reached.', 'err');
+        return;
+      }
+      const num = String(content.sections.length + 1).padStart(2, '0');
+      const id = `${type}-${Date.now()}`;
+      const base = {
+        id,
+        section_type: type,
+        nav_label: type === 'about' ? 'About' : type === 'works' ? 'Work' : type === 'services' ? 'Services' : 'New Section',
+        label: `${num} — New Section`,
+        title: type === 'about' ? 'About Us' : type === 'works' ? 'Selected Works' : type === 'services' ? 'Our Services' : 'Custom Section',
+        lead: '',
+        paragraphs: type === 'text' || type === 'about' ? ['Write your story here...'] : [],
+        process_label: type === 'about' ? 'What We Execute' : '',
+        process_title: type === 'about' ? 'Our Process' : '',
+        process: [],
+        work_categories: type === 'works' ? [
+          { id: 'all', label: 'All Projects' },
+          { id: 'campaign', label: 'Campaign & Documentary' },
+          { id: 'portrait', label: 'Personal & Executive Portrait' },
+          { id: 'event', label: 'Event & Institutional' },
+        ] : [],
+        works: [],
+        services: [],
+      };
+      content.sections.push(base);
+      addSectionModal.hide();
+      selectTab(`sec:${content.sections.length - 1}`);
+      showToast('Section added! Remember to click Save Changes.');
+    }
+
+    function removeSection(idx) {
+      if (!confirm('Remove this section?')) return;
+      content.sections.splice(idx, 1);
+      selectTab('hero');
+      showToast('Section removed. Click Save Changes to persist.');
+    }
+
+    function moveSection(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= content.sections.length) return;
+      const tmp = content.sections[idx];
+      content.sections[idx] = content.sections[target];
+      content.sections[target] = tmp;
+      selectTab(`sec:${target}`);
+    }
+
+    function addProcessStep(secIdx) {
+      const sec = content.sections[secIdx];
+      sec.process = sec.process || [];
+      sec.process.push({ num: String(sec.process.length + 1).padStart(2, '0'), title: 'New Step', description: '' });
+      renderEditor();
+    }
+
+    function addWork(secIdx) {
+      const sec = content.sections[secIdx];
+      sec.works = sec.works || [];
+      sec.works.unshift({
+        id: 'project-' + Date.now(),
+        category: 'portrait',
+        tag: 'Portrait',
+        title: 'New Project',
+        summary: '',
+        cover_image: '',
+        details: '',
+        approach: '',
+        deliverables: '',
+        year: '2026',
+        client: '',
+      });
+      renderEditor();
+    }
+
+    function addService(secIdx) {
+      const sec = content.sections[secIdx];
+      sec.services = sec.services || [];
+      sec.services.push({ num: String(sec.services.length + 1).padStart(2, '0'), title: 'New Service', description: '' });
+      renderEditor();
+    }
+
+    async function uploadWorkImage(input, secIdx, workIdx) {
+      const file = input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) {
+        content.sections[secIdx].works[workIdx].cover_image = data.url;
+        renderEditor();
+        showToast('Image uploaded! Click "Save Changes" to persist.');
+      } else {
+        showToast(data.message || 'Upload failed', 'err');
+      }
+    }
+
+    async function checkAuth() {
+      const res = await fetch('/api/admin/me');
+      const data = await res.json();
+      if (data.authenticated) {
+        $('loginView').classList.add('d-none');
+        $('loginView').classList.remove('d-flex');
+        $('appView').style.display = 'block';
+        await loadContent();
+      } else {
+        $('loginView').classList.remove('d-none');
+        $('loginView').classList.add('d-flex');
+        $('appView').style.display = 'none';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      $('loginError').textContent = '';
+      const password = $('loginPassword').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        $('loginPassword').value = '';
+        await checkAuth();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        $('loginError').textContent = data.message || 'Login failed';
+      }
+    }
+
+    async function handleLogout() {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      await checkAuth();
+    }
+
+    async function loadContent() {
+      const res = await fetch('/api/content');
+      content = await res.json();
+      content.sections = content.sections || [];
+      renderTabs();
+      renderEditor();
+    }
+
+    async function saveAll() {
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(content),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        showToast('Changes saved successfully!');
+      } else {
+        showToast(data.message || 'Failed to save changes', 'err');
+      }
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

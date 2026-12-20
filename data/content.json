@@ -1,0 +1,324 @@
+{
+    "brand":  {
+                  "name":  "HOOPOE PICTURES",
+                  "sub":  "BORN FROM STORIES"
+              },
+    "hero":  {
+                 "eyebrow":  "Visual Storytelling \u0026 Portrait Studio â€” Jakarta, Indonesia",
+                 "title_line1":  "HOOPOE",
+                 "title_line2":  "PICTURES",
+                 "tagline":  "Visual Born From Stories",
+                 "description":  "An exploration of identity, social roles, and human character through portrait photographyâ€”crafted for public figures, institutions, and meaningful campaigns.",
+                 "primary_cta_text":  "Explore Selected Works",
+                 "primary_cta_link":  "#work",
+                 "secondary_cta_text":  "Letâ€™s Connect",
+                 "secondary_cta_link":  "#contact"
+             },
+    "sections":  [
+                     {
+                         "id":  "about",
+                         "section_type":  "about",
+                         "nav_label":  "About Us",
+                         "label":  "01 â€” About Us",
+                         "title":  "Every face carries an unwritten narrative shaped by place, culture, and daily life.",
+                         "lead":  "",
+                         "paragraphs":  [
+                                            "Portrait photography, at its core, is a lens to understand human identity, emotional expression, and the subtle roles individuals play within the spaces they inhabit.",
+                                            "Through a thoughtful and observant approach, we look beyond the surface to reveal authentic human realities. Each photograph is crafted to celebrate individual character while preserving a piece of broader culture, resulting in visual stories that are grounded, meaningful, and timeless."
+                                        ],
+                         "process_label":  "What We Execute",
+                         "process_title":  "Our Process",
+                         "process":  [
+                                         {
+                                             "num":  "01",
+                                             "title":  "Research",
+                                             "description":  "Conducting research on existing visuals, cultural context, and human dynamics to gain deep insights into the subject and align the narrative with the clientâ€™s goals and messaging."
+                                         },
+                                         {
+                                             "num":  "02",
+                                             "title":  "Planning",
+                                             "description":  "Engaging in close discussion to present concept-driven portrait solutions grounded in human context, alongside detailed schedules, styling, and production planning."
+                                         },
+                                         {
+                                             "num":  "03",
+                                             "title":  "Development",
+                                             "description":  "Bringing portrait concepts and production plans to life, keeping every step on schedule to deliver high-quality, story-driven, and aesthetic visuals."
+                                         },
+                                         {
+                                             "num":  "04",
+                                             "title":  "Feedback \u0026 Review",
+                                             "description":  "Gathering feedback and evaluations on the process and deliverables, conducting a final review so every detail is optimized and aligned with expectations."
+                                         }
+                                     ],
+                         "work_categories":  [
+
+                                             ],
+                         "works":  [
+
+                                   ],
+                         "services":  [
+
+                                      ]
+                     },
+                     {
+                         "id":  "work",
+                         "section_type":  "works",
+                         "nav_label":  "Work",
+                         "label":  "02 â€” Selected Works",
+                         "title":  "Work \u0026 Portfolio",
+                         "lead":  "Select any project to open a detailed view covering context, visual approach, and production deliverables.",
+                         "paragraphs":  [
+
+                                        ],
+                         "process_label":  "",
+                         "process_title":  "",
+                         "process":  [
+
+                                     ],
+                         "work_categories":  [
+                                                 {
+                                                     "id":  "all",
+                                                     "label":  "All Projects"
+                                                 },
+                                                 {
+                                                     "id":  "campaign",
+                                                     "label":  "Campaign \u0026 Documentary"
+                                                 },
+                                                 {
+                                                     "id":  "portrait",
+                                                     "label":  "Personal \u0026 Executive Portrait"
+                                                 },
+                                                 {
+                                                     "id":  "event",
+                                                     "label":  "Event \u0026 Institutional"
+                                                 }
+                                             ],
+                         "works":  [
+                                       {
+                                           "id":  "what-if-pangan-sehat",
+                                           "category":  "campaign",
+                                           "tag":  "Campaign \u0026 Advocacy",
+                                           "title":  "What If? â€” Campaign â€œPangan Sehatâ€",
+                                           "summary":  "A satirical visual critique of commercial advertising for products high in sugar, salt, and fat, exhibited at JIPFEST.",
+                                           "cover_image":  "",
+                                           "details":  "A satirical visual critique of commercial advertising for products high in sugar, salt, and fat, exhibited at Jakarta International Photo Festival (JIPFEST).",
+                                           "approach":  "Editorial parody staging with controlled studio lighting to mirror glossy commercial food campaigns while surfacing the underlying health advocacy message.",
+                                           "deliverables":  "Exhibition prints, campaign key visuals, digital advocacy assets",
+                                           "year":  "2024",
+                                           "client":  "Pangan Sehat Campaign / JIPFEST"
+                                       },
+                                       {
+                                           "id":  "ek-lime-factory-calendar",
+                                           "category":  "campaign",
+                                           "tag":  "Industrial Documentary",
+                                           "title":  "EK Lime Factory Calendar",
+                                           "summary":  "Documenting nearly six decades of traditional lime production in Tasikmalaya and the loyal workers behind it.",
+                                           "cover_image":  "",
+                                           "details":  "Documenting nearly six decades of traditional lime production in Tasikmalaya and the loyal workers behind it.",
+                                           "approach":  "On-location environmental portraiture and documentary storytelling working with natural light, dust, and industrial textures.",
+                                           "deliverables":  "12-month corporate calendar, documentary archive, worker portraits",
+                                           "year":  "2024",
+                                           "client":  "EK Lime Factory"
+                                       },
+                                       {
+                                           "id":  "forum-indonesia-muda",
+                                           "category":  "event",
+                                           "tag":  "Event \u0026 Speaker Portrait",
+                                           "title":  "National Training: Forum Indonesia Muda",
+                                           "summary":  "Documenting the national training event and capturing speaker portraits for reports and social media content.",
+                                           "cover_image":  "",
+                                           "details":  "Documenting the national training event and capturing speaker portraits for reports and social media content.",
+                                           "approach":  "Fast-paced event coverage paired with a portable backstage portrait setup for speakers and keynote guests.",
+                                           "deliverables":  "Event documentation, speaker portrait suite, social media selects",
+                                           "year":  "2024",
+                                           "client":  "Forum Indonesia Muda"
+                                       },
+                                       {
+                                           "id":  "putri-melta-sari",
+                                           "category":  "portrait",
+                                           "tag":  "Portrait Case Study",
+                                           "title":  "Putri Melta Sari â€” Understated Sustainability",
+                                           "summary":  "A detail-oriented portrait study expressing a genuine, grounded sustainability narrative without over-signaling.",
+                                           "cover_image":  "",
+                                           "details":  "A detail-oriented portrait study expressing a genuine, grounded sustainability narrative without over-signaling.",
+                                           "approach":  "Natural tones, quiet framing, and thoughtful wardrobe direction to reflect authenticity and calm conviction.",
+                                           "deliverables":  "Editorial portrait series, personal branding assets",
+                                           "year":  "2024",
+                                           "client":  "Putri Melta Sari"
+                                       },
+                                       {
+                                           "id":  "la-ode-safiul-akbar",
+                                           "category":  "portrait",
+                                           "tag":  "On-Location \u0026 Mobile Studio",
+                                           "title":  "La Ode Safiul Akbar â€” Environmental \u0026 Studio",
+                                           "summary":  "Flexible on-location environmental portraiture paired with a complete mobile studio setup and digital imaging.",
+                                           "cover_image":  "",
+                                           "details":  "Flexible on-location environmental portraiture paired with a complete mobile studio setup and digital imaging.",
+                                           "approach":  "Hybrid session combining real-world workspace scenes with a portable studio backdrop and lighting rig.",
+                                           "deliverables":  "Environmental portraits, studio headshots, retouched digital assets",
+                                           "year":  "2024",
+                                           "client":  "La Ode Safiul Akbar"
+                                       },
+                                       {
+                                           "id":  "ayub-dp-junus",
+                                           "category":  "portrait",
+                                           "tag":  "Executive Portrait",
+                                           "title":  "Ayub D.P. Junus â€” Executive \u0026 Transparent Assets",
+                                           "summary":  "Executive visual styles aligned with the intended impression, delivered with transparent-background assets.",
+                                           "cover_image":  "",
+                                           "details":  "Executive visual styles aligned with the intended impression, delivered with transparent-background assets.",
+                                           "approach":  "Precision key lighting and clean edge separation in post-production for effortless graphic design placement.",
+                                           "deliverables":  "Executive portraits, PNG transparent-background cutouts",
+                                           "year":  "2024",
+                                           "client":  "Ayub D.P. Junus"
+                                       },
+                                       {
+                                           "id":  "pandu-kartika",
+                                           "category":  "portrait",
+                                           "tag":  "Executive Portrait",
+                                           "title":  "Pandu Kartika â€” Leadership Portrait",
+                                           "summary":  "Editorial studio portraiture balancing executive authority with an approachable human presence.",
+                                           "cover_image":  "",
+                                           "details":  "Editorial studio portraiture balancing executive authority with an approachable human presence.",
+                                           "approach":  "Sculpted softbox lighting and relaxed coaching during the shoot to convey both poise and warmth.",
+                                           "deliverables":  "Studio leadership portrait series, press kit selects",
+                                           "year":  "2024",
+                                           "client":  "Pandu Kartika"
+                                       },
+                                       {
+                                           "id":  "disya-arinda",
+                                           "category":  "portrait",
+                                           "tag":  "Professional Portrait",
+                                           "title":  "Disya Arinda â€” Versatile Multi-Crop Series",
+                                           "summary":  "High-resolution images versatile for various crop sizes and multi-platform media use.",
+                                           "cover_image":  "",
+                                           "details":  "High-resolution images versatile for various crop sizes and multi-platform media use.",
+                                           "approach":  "Composed with generous negative space and clean backgrounds to adapt smoothly across banners, squares, and vertical formats.",
+                                           "deliverables":  "High-resolution multi-crop portrait library",
+                                           "year":  "2024",
+                                           "client":  "Disya Arinda"
+                                       },
+                                       {
+                                           "id":  "ust-adriano-rusfi",
+                                           "category":  "portrait",
+                                           "tag":  "Stock Portrait Session",
+                                           "title":  "Ust. Adriano Rusfi â€” Multi-Outfit Stock Images",
+                                           "summary":  "One photoshoot session with multiple outfit changesâ€”each styled to fit personality or public role.",
+                                           "cover_image":  "",
+                                           "details":  "One photoshoot session with multiple outfit changesâ€”each styled to fit personality or public role.",
+                                           "approach":  "Structured shot list maximizing lighting setups and wardrobe transitions within a single efficient studio session.",
+                                           "deliverables":  "Multi-outfit stock portrait library for digital and print media",
+                                           "year":  "2024",
+                                           "client":  "Ust. Adriano Rusfi"
+                                       },
+                                       {
+                                           "id":  "institut-ibu-profesional",
+                                           "category":  "event",
+                                           "tag":  "Institutional Documentation",
+                                           "title":  "Institut Ibu Profesional",
+                                           "summary":  "Community and institutional event documentation reinforcing authentic organizational storytelling.",
+                                           "cover_image":  "",
+                                           "details":  "Community and institutional event documentation reinforcing authentic organizational storytelling.",
+                                           "approach":  "Candid, observational coverage highlighting genuine community moments and organizational identity.",
+                                           "deliverables":  "Full event photo archive, publication selects",
+                                           "year":  "2024",
+                                           "client":  "Institut Ibu Profesional"
+                                       },
+                                       {
+                                           "id":  "dr-surya-kresnanda",
+                                           "category":  "portrait",
+                                           "tag":  "Leadership \u0026 Coaching",
+                                           "title":  "Dr. Surya Kresnanda â€” Elite Circle",
+                                           "summary":  "Leadership and executive coaching portraiture crafted for personal branding and program materials.",
+                                           "cover_image":  "",
+                                           "details":  "Leadership and executive coaching portraiture crafted for personal branding and program materials.",
+                                           "approach":  "Tailored executive lighting and clean editorial styling suited for coaching programs, web banners, and keynote decks.",
+                                           "deliverables":  "Personal branding portrait suite, program marketing visuals",
+                                           "year":  "2024",
+                                           "client":  "Dr. Surya Kresnanda"
+                                       }
+                                   ],
+                         "services":  [
+
+                                      ]
+                     },
+                     {
+                         "id":  "services",
+                         "section_type":  "services",
+                         "nav_label":  "Services",
+                         "label":  "03 â€” Services",
+                         "title":  "What We Offer",
+                         "lead":  "Tailored visual production across individual portraiture, public advocacy campaigns, corporate documentation, and long-form storytelling.",
+                         "paragraphs":  [
+
+                                        ],
+                         "process_label":  "",
+                         "process_title":  "",
+                         "process":  [
+
+                                     ],
+                         "work_categories":  [
+
+                                             ],
+                         "works":  [
+
+                                   ],
+                         "services":  [
+                                          {
+                                              "num":  "01",
+                                              "title":  "Personal Portrait",
+                                              "description":  "Individual portraiture for personal branding, public figures, and multi-style portfolios."
+                                          },
+                                          {
+                                              "num":  "02",
+                                              "title":  "Campaign",
+                                              "description":  "Story-driven imagery for social advocacy, public communication, and thematic campaigns."
+                                          },
+                                          {
+                                              "num":  "03",
+                                              "title":  "Company Profile",
+                                              "description":  "Documentation of workspaces, team culture, and organizational visual identity."
+                                          },
+                                          {
+                                              "num":  "04",
+                                              "title":  "Annual Report",
+                                              "description":  "Editorial and corporate photography crafted for institutional annual reports."
+                                          },
+                                          {
+                                              "num":  "05",
+                                              "title":  "Stock Photo",
+                                              "description":  "Original, brand-aligned image libraries built for ongoing digital and print use."
+                                          },
+                                          {
+                                              "num":  "06",
+                                              "title":  "BOD",
+                                              "description":  "Executive and board-of-directors portraits with composed, authoritative lighting."
+                                          },
+                                          {
+                                              "num":  "07",
+                                              "title":  "Employee / ID Card",
+                                              "description":  "Consistent, natural, high-volume employee portrait sessions for organizations."
+                                          },
+                                          {
+                                              "num":  "08",
+                                              "title":  "Documentary",
+                                              "description":  "Visual narratives capturing communities, traditions, industrial spaces, and live events."
+                                          }
+                                      ]
+                     }
+                 ],
+    "contact":  {
+                    "label":  "04 â€” Contact",
+                    "title":  "Letâ€™s Connect",
+                    "lead":  "Reach out to discuss your project brief, visual direction, and production schedule directly with Hoopoe Pictures.",
+                    "cta_text":  "Send a Message via WhatsApp",
+                    "cta_link":  "https://wa.me/62895320005454",
+                    "location":  "Tanjung Barat, South Jakarta",
+                    "phone_display":  "+62 895-3200-05454",
+                    "phone_link":  "https://wa.me/62895320005454",
+                    "email":  "daffa.sahmillah@gmail.com",
+                    "instagram_handle":  "@luluazmis",
+                    "instagram_link":  "https://instagram.com/luluazmis"
+                },
+    "footer":  "Â© 2026 Hoopoe Pictures â€” Visual Born From Stories. Portrait \u0026 Visual Storytelling Studio, Jakarta."
+}
