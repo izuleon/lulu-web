@@ -10,6 +10,7 @@
 //! cargo xtask errors [--lines N]    tail of the newest local error log
 //! cargo xtask errors-remote [-n N]  same, on the VPS
 //! cargo xtask icons                 PNG icons from the favicon geometry
+//! (any remote command)  --config F  use F instead of vps.config.yaml
 //! ```
 //!
 //! Docs: `context/deployment.md`, `context/backup-and-restore.md`.
@@ -31,7 +32,17 @@ fn main() {
 }
 
 fn run() -> Result<()> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    // Global `--config FILE` (default vps.config.yaml), e.g. a second
+    // deployment of the same repo on the same VPS.
+    if let Some(i) = args.iter().position(|a| a == "--config") {
+        let file = args
+            .get(i + 1)
+            .cloned()
+            .context("--config needs a file name")?;
+        args.drain(i..=i + 1);
+        CONFIG_FILE.set(file).ok();
+    }
     let cmd = args.first().map(String::as_str).unwrap_or("help");
     let rest = args.get(1..).unwrap_or(&[]);
     std::env::set_current_dir(project_root()).context("failed to enter the project root")?;
@@ -116,10 +127,13 @@ fn parse_flat_yaml(text: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
+static CONFIG_FILE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
 fn vps() -> Result<Vps> {
-    let text = fs::read_to_string("vps.config.yaml").context(
-        "failed to read vps.config.yaml (copy it from the owner; it is gitignored on purpose)",
-    )?;
+    let file = CONFIG_FILE.get().map_or("vps.config.yaml", String::as_str);
+    let text = fs::read_to_string(file).with_context(|| {
+        format!("failed to read {file} (copy it from the owner; vps*.yaml files are gitignored on purpose)")
+    })?;
     let map = parse_flat_yaml(&text);
     let get = |k: &str| {
         map.get(k)
@@ -497,6 +511,7 @@ fn deploy(branch: Option<String>) -> Result<()> {
     let branch = branch.unwrap_or_else(|| v.branch.clone());
     let script = format!(
         r#"set -euo pipefail
+if [ -f "$HOME/.cargo/env" ]; then . "$HOME/.cargo/env"; fi
 cd {dir}
 echo "→ fetching {branch}"
 git fetch --quiet origin {branch}
