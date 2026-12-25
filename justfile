@@ -84,7 +84,7 @@ errors-remote:
 
 # Deploy pushed master: build on the VPS, migrate, restart, health-check
 deploy:
-    cargo xtask deploy --branch master
+    cargo xtask deploy --branch hoopoepictures
 
 # Delete images on the VPS that no content or revision uses (asks first)
 cleanup-images:

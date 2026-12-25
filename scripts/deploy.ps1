@@ -4,5 +4,5 @@
 # unpushed commits. Usage:  .\scripts\deploy.ps1
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
-cargo xtask deploy --branch master
+cargo xtask deploy --branch hoopoepictures
 exit $LASTEXITCODE
