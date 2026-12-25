@@ -7,6 +7,7 @@
 //! cargo xtask restore <DIR>         a backup → local Postgres + local uploads/
 //! cargo xtask build-linux           build & verify x86_64 Ubuntu 20.04 binary in Docker
 //! cargo xtask deploy [--branch B]   build in Docker (ubuntu:20.04), upload, migrate, restart
+//! cargo xtask deploy --local        build in Docker and run locally in Docker (no VPS)
 //! cargo xtask rollback              previous binary back, restart, health-check
 //! cargo xtask errors [--lines N]    tail of the newest local error log
 //! cargo xtask errors-remote [-n N]  same, on the VPS
@@ -61,7 +62,15 @@ fn run() -> Result<()> {
             println!("✓ built and verified {}", bin.display());
             Ok(())
         }
-        "deploy" => deploy(flag_value(rest, "--branch")),
+        "deploy" => {
+            let local = rest.iter().any(|a| a == "--local")
+                || flag_value(rest, "--mode").as_deref() == Some("local");
+            if local {
+                deploy_local()
+            } else {
+                deploy(flag_value(rest, "--branch"))
+            }
+        }
         "rollback" => rollback(),
         "errors" => errors_local(lines_arg(rest)?),
         "errors-remote" => errors_remote(lines_arg(rest)?),
@@ -73,7 +82,7 @@ fn run() -> Result<()> {
                 include_str!("main.rs")
                     .lines()
                     .skip(4)
-                    .take(10)
+                    .take(11)
                     .filter(|l| !l.contains("```"))
                     .map(|l| l.trim_start_matches("//! "))
                     .collect::<Vec<_>>()
@@ -103,6 +112,55 @@ fn lines_arg(args: &[String]) -> Result<usize> {
 
 // ------------------------------------------------------------------ config
 
+/// Env-configurable names so a fork can deploy independently without
+/// colliding with the running production site or its Docker volumes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct XtaskEnv {
+    app_name: String,
+    vps_config: String,
+    docker_build_image: String,
+    docker_local_container: String,
+    docker_cargo_registry_volume: String,
+    docker_cargo_git_volume: String,
+    docker_target_volume: String,
+    postgres_user: String,
+    postgres_db: String,
+    app_port: String,
+}
+
+impl XtaskEnv {
+    fn load() -> Self {
+        Self::from_lookup(dotenv_value)
+    }
+
+    fn from_lookup<F>(lookup: F) -> Self
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let get = |key: &str, default: &str| {
+            lookup(key)
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| default.to_string())
+        };
+        let app_name = get("APP_NAME", "hoopoe-cms");
+        Self {
+            docker_local_container: get("DOCKER_LOCAL_CONTAINER", &format!("{app_name}-local")),
+            app_name,
+            vps_config: get("VPS_CONFIG", "vps.config.yaml"),
+            docker_build_image: get("DOCKER_BUILD_IMAGE", "hoopoe/build-linux"),
+            docker_cargo_registry_volume: get(
+                "DOCKER_CARGO_REGISTRY_VOLUME",
+                "hoopoe-cargo-registry",
+            ),
+            docker_cargo_git_volume: get("DOCKER_CARGO_GIT_VOLUME", "hoopoe-cargo-git"),
+            docker_target_volume: get("DOCKER_TARGET_VOLUME", "hoopoe-target-linux"),
+            postgres_user: get("POSTGRES_USER", "hoopoe"),
+            postgres_db: get("POSTGRES_DB", "hoopoe"),
+            app_port: get("APP_PORT", "8000"),
+        }
+    }
+}
+
 /// The keys we use from `vps.config.yaml` (a flat `key: value` file).
 struct Vps {
     host: String,
@@ -113,6 +171,7 @@ struct Vps {
     branch: String,
     service: String,
     app_port: String,
+    bin_name: String,
 }
 
 /// Minimal parser for flat `key: value` YAML (lists and comments ignored);
@@ -138,7 +197,8 @@ fn parse_flat_yaml(text: &str) -> BTreeMap<String, String> {
 static CONFIG_FILE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 fn vps() -> Result<Vps> {
-    let file = CONFIG_FILE.get().map_or("vps.config.yaml", String::as_str);
+    let env = XtaskEnv::load();
+    let file = CONFIG_FILE.get().map_or(env.vps_config.as_str(), String::as_str);
     let text = fs::read_to_string(file).with_context(|| {
         format!("failed to read {file} (copy it from the owner; vps*.yaml files are gitignored on purpose)")
     })?;
@@ -146,7 +206,7 @@ fn vps() -> Result<Vps> {
     let get = |k: &str| {
         map.get(k)
             .cloned()
-            .with_context(|| format!("vps.config.yaml is missing `{k}`"))
+            .with_context(|| format!("{file} is missing `{k}`"))
     };
     Ok(Vps {
         host: get("ip")?,
@@ -165,7 +225,11 @@ fn vps() -> Result<Vps> {
         app_port: map
             .get("app_port")
             .cloned()
-            .unwrap_or_else(|| "8000".into()),
+            .unwrap_or_else(|| env.app_port.clone()),
+        bin_name: map
+            .get("binary_name")
+            .cloned()
+            .unwrap_or_else(|| env.app_name.clone()),
     })
 }
 
@@ -471,6 +535,7 @@ fn restore(dir: &Path, yes: bool) -> Result<()> {
         Err(_) => {
             // No local client tools (typical on Windows): use the compose container.
             println!("  (pg_restore not on PATH, using `docker compose exec db`)");
+            let env = XtaskEnv::load();
             let mut child = Command::new("docker")
                 .args([
                     "compose",
@@ -483,9 +548,9 @@ fn restore(dir: &Path, yes: bool) -> Result<()> {
                     "--no-owner",
                     "--no-privileges",
                     "-U",
-                    "hoopoe",
+                    &env.postgres_user,
                     "-d",
-                    "hoopoe",
+                    &env.postgres_db,
                 ])
                 .stdin(Stdio::piped())
                 .spawn()
@@ -518,8 +583,6 @@ fn restore(dir: &Path, yes: bool) -> Result<()> {
 
 // ----------------------------------------------------- linux Docker build
 
-const BUILD_LINUX_IMAGE: &str = "hoopoe/build-linux";
-const LINUX_BINARY_OUT: &str = "target/linux/hoopoe-cms";
 const MAX_GLIBC_VERSION: (u32, u32) = (2, 31); // Ubuntu 20.04 LTS
 
 fn rust_toolchain_channel(toml_text: &str) -> Result<String> {
@@ -594,13 +657,15 @@ fn max_glibc_version(text: &str) -> Option<(u32, u32)> {
     max_ver
 }
 
-/// Builds `hoopoe-cms` inside `ubuntu:20.04` Docker (glibc 2.31) so it runs
+/// Builds the release binary inside `ubuntu:20.04` Docker (glibc 2.31) so it runs
 /// safely on the VPS without keeping `target/` or running `cargo build` there.
 fn build_linux() -> Result<PathBuf> {
+    let env = XtaskEnv::load();
     let toolchain_toml =
         fs::read_to_string("rust-toolchain.toml").context("failed to read rust-toolchain.toml")?;
     let rust_ver = rust_toolchain_channel(&toolchain_toml)?;
-    let image_tag = format!("{BUILD_LINUX_IMAGE}:{rust_ver}");
+    let image_tag = format!("{}:{rust_ver}", env.docker_build_image);
+    let bin_name = &env.app_name;
 
     println!("→ ensuring Docker builder image {image_tag} (ubuntu:20.04 / glibc 2.31)");
     let status = Command::new("docker")
@@ -620,16 +685,22 @@ fn build_linux() -> Result<PathBuf> {
 
     let cwd = std::env::current_dir()?;
     let mount = format!("{}:/app", cwd.display());
-    println!("→ building release binary inside Docker (target cached in hoopoe-target-linux)");
-    let inner = r#"set -euo pipefail
-cargo build --release --locked --bin hoopoe-cms
+    println!(
+        "→ building release binary `{bin_name}` inside Docker (target cached in {})",
+        env.docker_target_volume
+    );
+    let inner = format!(
+        r#"set -euo pipefail
+cargo build --release --locked --bin {bin}
 mkdir -p /app/target/linux
-cp "$CARGO_TARGET_DIR/release/hoopoe-cms" /app/target/linux/hoopoe-cms
-chmod +x /app/target/linux/hoopoe-cms
-/app/target/linux/hoopoe-cms --help >/dev/null
+cp "$CARGO_TARGET_DIR/release/{bin}" /app/target/linux/{bin}
+chmod +x /app/target/linux/{bin}
+/app/target/linux/{bin} --help >/dev/null
 echo "→ glibc versions required:"
-readelf -V /app/target/linux/hoopoe-cms | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 5 || true
-"#;
+readelf -V /app/target/linux/{bin} | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 5 || true
+"#,
+        bin = sh_quote(bin_name)
+    );
     let status = Command::new("docker")
         .args([
             "run",
@@ -637,11 +708,11 @@ readelf -V /app/target/linux/hoopoe-cms | grep -o 'GLIBC_[0-9.]*' | sort -uV | t
             "-v",
             &mount,
             "-v",
-            "hoopoe-cargo-registry:/usr/local/cargo/registry",
+            &format!("{}:/usr/local/cargo/registry", env.docker_cargo_registry_volume),
             "-v",
-            "hoopoe-cargo-git:/usr/local/cargo/git",
+            &format!("{}:/usr/local/cargo/git", env.docker_cargo_git_volume),
             "-v",
-            "hoopoe-target-linux:/cargo-target",
+            &format!("{}:/cargo-target", env.docker_target_volume),
             "-e",
             "CARGO_TARGET_DIR=/cargo-target",
             "-w",
@@ -649,7 +720,7 @@ readelf -V /app/target/linux/hoopoe-cms | grep -o 'GLIBC_[0-9.]*' | sort -uV | t
             &image_tag,
             "bash",
             "-c",
-            inner,
+            &inner,
         ])
         .status()
         .context("docker run failed")?;
@@ -657,7 +728,7 @@ readelf -V /app/target/linux/hoopoe-cms | grep -o 'GLIBC_[0-9.]*' | sort -uV | t
         bail!("Linux release build failed ({status})");
     }
 
-    let out = PathBuf::from(LINUX_BINARY_OUT);
+    let out = PathBuf::from(format!("target/linux/{bin_name}"));
     verify_linux_binary(&out)?;
 
     // Double-check the highest required GLIBC symbol does not exceed Ubuntu 20.04 (2.31).
@@ -670,7 +741,7 @@ readelf -V /app/target/linux/hoopoe-cms | grep -o 'GLIBC_[0-9.]*' | sort -uV | t
             &image_tag,
             "readelf",
             "-V",
-            "/app/target/linux/hoopoe-cms",
+            &format!("/app/target/linux/{bin_name}"),
         ])
         .output();
     if let Ok(o) = readelf_out {
@@ -766,6 +837,99 @@ fn pack_assets(out: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Rewrites localhost database hosts so an app container can reach the host's
+/// published Postgres port via `host.docker.internal`.
+fn rewrite_database_url_for_docker(url: &str) -> String {
+    url.replace("@127.0.0.1:", "@host.docker.internal:")
+        .replace("@localhost:", "@host.docker.internal:")
+}
+
+/// Builds the Linux binary in Docker and runs it locally in an `ubuntu:20.04`
+/// container against local `docker compose` Postgres — never touches the VPS.
+fn deploy_local() -> Result<()> {
+    let env = XtaskEnv::load();
+    let local_bin = build_linux()?;
+    let bin_name = &env.app_name;
+    let container = &env.docker_local_container;
+    let port = &env.app_port;
+
+    println!("→ ensuring local Postgres is running (docker compose up -d db)");
+    let status = Command::new("docker")
+        .args(["compose", "up", "-d", "db"])
+        .status()
+        .context("failed to start local Postgres via docker compose")?;
+    if !status.success() {
+        bail!("docker compose up -d db failed ({status})");
+    }
+
+    // Wait briefly for db healthcheck before starting the app container.
+    let _ = Command::new("docker")
+        .args(["compose", "ps", "db"])
+        .status();
+
+    let cwd = std::env::current_dir()?;
+    let app_mount = format!("{}:/app", cwd.display());
+    let db_url = dotenv_value("DATABASE_URL")
+        .map(|u| rewrite_database_url_for_docker(&u))
+        .unwrap_or_else(|| {
+            format!(
+                "postgres://{u}:{u}@host.docker.internal:5432/{d}",
+                u = env.postgres_user,
+                d = env.postgres_db
+            )
+        });
+
+    println!("→ replacing local container `{container}` on http://127.0.0.1:{port}");
+    let _ = Command::new("docker").args(["rm", "-f", container]).output();
+
+    let inner = format!(
+        "set -euo pipefail; ./target/linux/{bin} migrate; exec ./target/linux/{bin} serve",
+        bin = sh_quote(bin_name)
+    );
+    let mut cmd = Command::new("docker");
+    cmd.args(["run", "-d", "--name", container]);
+    cmd.args(["-p", &format!("127.0.0.1:{port}:{port}")]);
+    cmd.args(["--add-host", "host.docker.internal:host-gateway"]);
+    if Path::new(".env").is_file() {
+        cmd.args(["--env-file", ".env"]);
+    }
+    cmd.args(["-e", "APP_ADDRESS=0.0.0.0"]);
+    cmd.args(["-e", &format!("APP_PORT={port}")]);
+    cmd.args(["-e", &format!("DATABASE_URL={db_url}")]);
+    cmd.args(["-v", &app_mount]);
+    cmd.args(["-w", "/app"]);
+    cmd.args(["ubuntu:20.04", "bash", "-c", &inner]);
+    let status = cmd
+        .status()
+        .context("failed to start local app container")?;
+    if !status.success() {
+        bail!("failed to start local container `{container}` ({status})");
+    }
+
+    println!("→ waiting for http://127.0.0.1:{port}/healthz");
+    for _ in 0..30 {
+        let ok = Command::new("curl")
+            .args(["-fsS", &format!("http://127.0.0.1:{port}/healthz")])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success());
+        if ok {
+            println!("✓ local deploy healthy: http://127.0.0.1:{port} (container: {container})");
+            println!("  stop with: docker rm -f {container}");
+            let _ = local_bin;
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+
+    eprintln!("✗ local /healthz did not become OK within 30s; container logs:");
+    let _ = Command::new("docker")
+        .args(["logs", "--tail", "40", container])
+        .status();
+    bail!("local deploy failed health check")
+}
+
 fn deploy_script(
     v: &Vps,
     branch: &str,
@@ -777,9 +941,9 @@ fn deploy_script(
         r#"set -euo pipefail
 cd {dir}
 echo "→ verifying uploaded binary and assets checksums"
-echo "{bin_sha}  target/release/hoopoe-cms.upload" | sha256sum -c -
+echo "{bin_sha}  target/release/{bin}.upload" | sha256sum -c -
 echo "{assets_sha}  .deploy-assets.tar.gz" | sha256sum -c -
-chmod +x target/release/hoopoe-cms.upload
+chmod +x target/release/{bin}.upload
 
 echo "→ unpacking static/, templates/, locales/"
 rm -rf .deploy-assets-tmp && mkdir -p .deploy-assets-tmp
@@ -794,7 +958,7 @@ rm -rf .deploy-assets-tmp .deploy-assets.tar.gz
 printf '%s\n' {commit} > .deployed-commit
 echo "  deploying {branch} ({commit})"
 
-BIN=target/release/hoopoe-cms
+BIN=target/release/{bin}
 if [ -f "$BIN" ]; then cp "$BIN" "$BIN.prev"; fi
 
 echo "→ stop, swap binary, migrate, start"
@@ -810,6 +974,7 @@ fi
 {health}
 "#,
         dir = sh_quote(&v.remote_dir),
+        bin = v.bin_name,
         branch = branch,
         commit = sh_quote(commit),
         bin_sha = expected_bin_sha256,
@@ -843,7 +1008,7 @@ fn deploy(branch: Option<String>) -> Result<()> {
     let assets_kb = fs::metadata(&assets_tar)?.len() as f64 / 1024.0;
 
     let remote_root = v.remote_dir.trim_end_matches('/');
-    let remote_upload = format!("{remote_root}/target/release/hoopoe-cms.upload");
+    let remote_upload = format!("{remote_root}/target/release/{}.upload", v.bin_name);
     let remote_assets = format!("{remote_root}/.deploy-assets.tar.gz");
 
     println!("→ uploading {size_mb:.1} MB binary to {remote_upload}");
@@ -863,7 +1028,7 @@ fn rollback() -> Result<()> {
     let script = format!(
         r#"set -euo pipefail
 cd {dir}
-BIN=target/release/hoopoe-cms
+BIN=target/release/{bin}
 if [ ! -f "$BIN.prev" ]; then echo "✗ no previous binary ($BIN.prev) to roll back to" >&2; exit 1; fi
 cp "$BIN" "$BIN.failed" 2>/dev/null || true
 # cp onto a running executable fails with "Text file busy"; copy aside and
@@ -874,6 +1039,7 @@ echo "→ restarting on the previous binary (DB schema is left as is; migrations
 {health}
 "#,
         dir = sh_quote(&v.remote_dir),
+        bin = v.bin_name,
         restart = systemctl(&v, "restart"),
         health = health_check_snippet(&v),
     );
@@ -888,8 +1054,9 @@ echo "→ restarting on the previous binary (DB schema is left as is; migrations
 fn cleanup_images(yes: bool) -> Result<()> {
     let v = vps()?;
     let dir = sh_quote(&v.remote_dir);
+    let bin = &v.bin_name;
     let list = v.output(&format!(
-        "cd {dir} && ./target/release/hoopoe-cms images orphans --include-legacy"
+        "cd {dir} && ./target/release/{bin} images orphans --include-legacy"
     ))?;
     let items: Vec<&str> = list.lines().filter(|l| l.starts_with("orphan")).collect();
     if items.is_empty() {
@@ -918,7 +1085,7 @@ fn cleanup_images(yes: bool) -> Result<()> {
         }
     }
     let out = v.output(&format!(
-        "cd {dir} && ./target/release/hoopoe-cms images orphans --include-legacy --delete | tail -1"
+        "cd {dir} && ./target/release/{bin} images orphans --include-legacy --delete | tail -1"
     ))?;
     println!("✓ {out}");
     Ok(())
@@ -1097,21 +1264,70 @@ mod tests {
             port: "22".into(),
             user: "root".into(),
             ssh_key: None,
-            remote_dir: "/root/lulu-website".into(),
+            remote_dir: "/root/second-site".into(),
             branch: "master".into(),
-            service: "hoopoe-cms".into(),
-            app_port: "8000".into(),
+            service: "second-site".into(),
+            app_port: "8001".into(),
+            bin_name: "second-cms".into(),
         };
         let s = deploy_script(&v, "master", "abc1234", "deadbeef", "cafebabe");
         assert!(!s.contains("cargo build"));
         assert!(!s.contains("git fetch"));
         assert!(!s.contains("git merge"));
-        assert!(s.contains("deadbeef  target/release/hoopoe-cms.upload"));
+        assert!(!s.contains("hoopoe-cms"));
+        assert!(s.contains("deadbeef  target/release/second-cms.upload"));
+        assert!(s.contains("BIN=target/release/second-cms"));
         assert!(s.contains("cafebabe  .deploy-assets.tar.gz"));
         assert!(s.contains("sha256sum -c -"));
         assert!(s.contains("tar xzf .deploy-assets.tar.gz"));
         assert!(s.contains("mv -f \"$BIN.upload\" \"$BIN\""));
         assert!(s.contains("\"$BIN\" migrate"));
         assert!(s.contains(".deployed-commit"));
+    }
+
+    #[test]
+    fn xtask_env_defaults_and_overrides() {
+        let defaults = XtaskEnv::from_lookup(|_| None);
+        assert_eq!(defaults.app_name, "hoopoe-cms");
+        assert_eq!(defaults.vps_config, "vps.config.yaml");
+        assert_eq!(defaults.docker_local_container, "hoopoe-cms-local");
+        assert_eq!(defaults.docker_target_volume, "hoopoe-target-linux");
+        assert_eq!(defaults.postgres_user, "hoopoe");
+        assert_eq!(defaults.postgres_db, "hoopoe");
+
+        let custom = XtaskEnv::from_lookup(|k| match k {
+            "APP_NAME" => Some("studio-b".into()),
+            "VPS_CONFIG" => Some("vps.studio-b.yaml".into()),
+            "DOCKER_BUILD_IMAGE" => Some("studio-b/build".into()),
+            "DOCKER_TARGET_VOLUME" => Some("studio-b-target".into()),
+            "POSTGRES_USER" => Some("studiob".into()),
+            "POSTGRES_DB" => Some("studiob_db".into()),
+            "APP_PORT" => Some("8001".into()),
+            _ => None,
+        });
+        assert_eq!(custom.app_name, "studio-b");
+        assert_eq!(custom.docker_local_container, "studio-b-local");
+        assert_eq!(custom.vps_config, "vps.studio-b.yaml");
+        assert_eq!(custom.docker_build_image, "studio-b/build");
+        assert_eq!(custom.docker_target_volume, "studio-b-target");
+        assert_eq!(custom.postgres_user, "studiob");
+        assert_eq!(custom.postgres_db, "studiob_db");
+        assert_eq!(custom.app_port, "8001");
+    }
+
+    #[test]
+    fn rewrites_database_url_for_docker() {
+        assert_eq!(
+            rewrite_database_url_for_docker("postgres://u:p@127.0.0.1:5432/db"),
+            "postgres://u:p@host.docker.internal:5432/db"
+        );
+        assert_eq!(
+            rewrite_database_url_for_docker("postgres://u:p@localhost:5432/db"),
+            "postgres://u:p@host.docker.internal:5432/db"
+        );
+        assert_eq!(
+            rewrite_database_url_for_docker("postgres://u:p@db.internal:5432/db"),
+            "postgres://u:p@db.internal:5432/db"
+        );
     }
 }
