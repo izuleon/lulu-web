@@ -37,7 +37,7 @@
         </div>
       </div>
       <div class="modal-footer border-0 pt-0 gap-2">
-        <a href="#" class="btn btn-ghost rounded-pill px-4" id="modalFullPage">{{ t(key="work.open_full_page") }}</a>
+        {# <a href="#" class="btn btn-ghost rounded-pill px-4" id="modalFullPage">{{ t(key="work.open_full_page") }}</a> #}
         <a href="#contact" class="btn btn-accent rounded-pill px-4" data-modal-goto="#contact">{{ t(key="work.inquire") }}</a>
       </div>
     </div>

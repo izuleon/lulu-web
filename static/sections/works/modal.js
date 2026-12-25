@@ -37,7 +37,8 @@ export function initWorkModal() {
     el('modalClient').textContent = w.client || i18n.empty;
     el('modalYear').textContent = w.year || i18n.empty;
     el('modalDetails').textContent = w.details || '';
-    el('modalFullPage').href = `/work/${encodeURIComponent(w.slug)}`;
+    const fullPage = el('modalFullPage');
+    if (fullPage) fullPage.href = `/work/${encodeURIComponent(w.slug)}`;
 
     const media = el('modalMedia');
     const images = (w.images || []).filter((i) => i && i.src);
