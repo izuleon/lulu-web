@@ -331,7 +331,9 @@ fn backup(keep: Option<usize>) -> Result<()> {
 
     println!("→ server commit");
     let commit = v
-        .output(&format!("cd {rd} && git rev-parse HEAD"))
+        .output(&format!(
+            "cd {rd} && (cat .deployed-commit 2>/dev/null || git rev-parse HEAD 2>/dev/null || echo unknown)"
+        ))
         .unwrap_or_else(|_| "unknown".into());
 
     println!("→ pg_dump (custom format)");
@@ -749,26 +751,48 @@ fn ensure_pushed(branch: &str) -> Result<()> {
     Ok(())
 }
 
-fn deploy_script(v: &Vps, branch: &str, expected_sha256: &str) -> String {
+/// Creates a local tar.gz containing the runtime asset directories
+/// (`static/`, `templates/`, `locales/`) so the VPS never needs a git checkout.
+fn pack_assets(out: &Path) -> Result<()> {
+    let status = Command::new("tar")
+        .args(["czf"])
+        .arg(out)
+        .args(["static", "templates", "locales"])
+        .status()
+        .context("failed to run tar to pack static/templates/locales")?;
+    if !status.success() {
+        bail!("tar failed while packing runtime assets ({status})");
+    }
+    Ok(())
+}
+
+fn deploy_script(
+    v: &Vps,
+    branch: &str,
+    commit: &str,
+    expected_bin_sha256: &str,
+    expected_assets_sha256: &str,
+) -> String {
     format!(
         r#"set -euo pipefail
 cd {dir}
-echo "→ verifying uploaded binary checksum"
-echo "{sha}  target/release/hoopoe-cms.upload" | sha256sum -c -
+echo "→ verifying uploaded binary and assets checksums"
+echo "{bin_sha}  target/release/hoopoe-cms.upload" | sha256sum -c -
+echo "{assets_sha}  .deploy-assets.tar.gz" | sha256sum -c -
 chmod +x target/release/hoopoe-cms.upload
 
-echo "→ fetching {branch}"
-git fetch --quiet origin {branch}
-git checkout --quiet {branch}
-# uploads/ is runtime data, not git content. Snapshot it (hard links, no
-# extra disk) so a commit that stops tracking files there can never delete
-# live images during the merge.
-rm -rf .uploads-keep
-cp -al uploads .uploads-keep
-git merge --ff-only --quiet origin/{branch}
-cp -anl .uploads-keep/. uploads/
-rm -rf .uploads-keep
-echo "  now at $(git log -1 --format='%h %s')"
+echo "→ unpacking static/, templates/, locales/"
+rm -rf .deploy-assets-tmp && mkdir -p .deploy-assets-tmp
+tar xzf .deploy-assets.tar.gz -C .deploy-assets-tmp
+for d in static templates locales; do
+  rm -rf "$d.old"
+  if [ -d "$d" ]; then mv "$d" "$d.old"; fi
+  mv ".deploy-assets-tmp/$d" "$d"
+  rm -rf "$d.old"
+done
+rm -rf .deploy-assets-tmp .deploy-assets.tar.gz
+printf '%s\n' {commit} > .deployed-commit
+echo "  deploying {branch} ({commit})"
 
 BIN=target/release/hoopoe-cms
 if [ -f "$BIN" ]; then cp "$BIN" "$BIN.prev"; fi
@@ -786,8 +810,10 @@ fi
 {health}
 "#,
         dir = sh_quote(&v.remote_dir),
-        branch = sh_quote(branch),
-        sha = expected_sha256,
+        branch = branch,
+        commit = sh_quote(commit),
+        bin_sha = expected_bin_sha256,
+        assets_sha = expected_assets_sha256,
         stop = systemctl(v, "stop"),
         start = systemctl(v, "start"),
         health = health_check_snippet(v),
@@ -798,20 +824,37 @@ fn deploy(branch: Option<String>) -> Result<()> {
     let v = vps()?;
     let branch = branch.unwrap_or_else(|| v.branch.clone());
     ensure_pushed(&branch)?;
+    let commit = Command::new("git")
+        .args(["rev-parse", "--short", "HEAD"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|| "unknown".into());
 
     let local_bin = build_linux()?;
-    let sha = sha256_file(&local_bin)?;
+    let bin_sha = sha256_file(&local_bin)?;
     let size_mb = fs::metadata(&local_bin)?.len() as f64 / (1024.0 * 1024.0);
-    let remote_upload = format!(
-        "{}/target/release/hoopoe-cms.upload",
-        v.remote_dir.trim_end_matches('/')
-    );
+
+    let assets_tar = PathBuf::from("target/linux/assets.tar.gz");
+    println!("→ packing static/, templates/, locales/");
+    pack_assets(&assets_tar)?;
+    let assets_sha = sha256_file(&assets_tar)?;
+    let assets_kb = fs::metadata(&assets_tar)?.len() as f64 / 1024.0;
+
+    let remote_root = v.remote_dir.trim_end_matches('/');
+    let remote_upload = format!("{remote_root}/target/release/hoopoe-cms.upload");
+    let remote_assets = format!("{remote_root}/.deploy-assets.tar.gz");
+
     println!("→ uploading {size_mb:.1} MB binary to {remote_upload}");
     v.upload_file(&local_bin, &remote_upload)?;
+    println!("→ uploading {assets_kb:.0} KB assets archive");
+    v.upload_file(&assets_tar, &remote_assets)?;
+    let _ = fs::remove_file(&assets_tar);
 
-    let script = deploy_script(&v, &branch, &sha);
+    let script = deploy_script(&v, &branch, &commit, &bin_sha, &assets_sha);
     v.run_script(&script)?;
-    println!("✓ deployed {branch}. Add an entry to CHANGELOG.md and tag the release.");
+    println!("✓ deployed {branch} ({commit}). Add an entry to CHANGELOG.md and tag the release.");
     Ok(())
 }
 
@@ -1048,7 +1091,7 @@ mod tests {
     }
 
     #[test]
-    fn deploy_script_skips_remote_cargo_build_and_verifies_sha() {
+    fn deploy_script_skips_remote_cargo_build_and_git_and_verifies_sha() {
         let v = Vps {
             host: "1.2.3.4".into(),
             port: "22".into(),
@@ -1059,11 +1102,16 @@ mod tests {
             service: "hoopoe-cms".into(),
             app_port: "8000".into(),
         };
-        let s = deploy_script(&v, "master", "deadbeef");
+        let s = deploy_script(&v, "master", "abc1234", "deadbeef", "cafebabe");
         assert!(!s.contains("cargo build"));
+        assert!(!s.contains("git fetch"));
+        assert!(!s.contains("git merge"));
         assert!(s.contains("deadbeef  target/release/hoopoe-cms.upload"));
+        assert!(s.contains("cafebabe  .deploy-assets.tar.gz"));
         assert!(s.contains("sha256sum -c -"));
+        assert!(s.contains("tar xzf .deploy-assets.tar.gz"));
         assert!(s.contains("mv -f \"$BIN.upload\" \"$BIN\""));
         assert!(s.contains("\"$BIN\" migrate"));
+        assert!(s.contains(".deployed-commit"));
     }
 }
