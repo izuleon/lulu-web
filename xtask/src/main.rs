@@ -691,13 +691,14 @@ fn build_linux() -> Result<PathBuf> {
     );
     let inner = format!(
         r#"set -euo pipefail
-cargo build --release --locked --bin {bin}
+BIN={bin}
+cargo build --release --locked --bin "$BIN"
 mkdir -p /app/target/linux
-cp "$CARGO_TARGET_DIR/release/{bin}" /app/target/linux/{bin}
-chmod +x /app/target/linux/{bin}
-/app/target/linux/{bin} --help >/dev/null
+cp "$CARGO_TARGET_DIR/release/$BIN" "/app/target/linux/$BIN"
+chmod +x "/app/target/linux/$BIN"
+"/app/target/linux/$BIN" --help >/dev/null
 echo "→ glibc versions required:"
-readelf -V /app/target/linux/{bin} | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 5 || true
+readelf -V "/app/target/linux/$BIN" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 5 || true
 "#,
         bin = sh_quote(bin_name)
     );
@@ -883,7 +884,7 @@ fn deploy_local() -> Result<()> {
     let _ = Command::new("docker").args(["rm", "-f", container]).output();
 
     let inner = format!(
-        "set -euo pipefail; ./target/linux/{bin} migrate; exec ./target/linux/{bin} serve",
+        "set -euo pipefail; BIN={bin}; \"./target/linux/$BIN\" migrate; exec \"./target/linux/$BIN\" serve",
         bin = sh_quote(bin_name)
     );
     let mut cmd = Command::new("docker");
