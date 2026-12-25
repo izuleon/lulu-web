@@ -5,7 +5,8 @@
 //! ```text
 //! cargo xtask backup [--keep N]     prod DB + uploads + logs → backups/<timestamp>/
 //! cargo xtask restore <DIR>         a backup → local Postgres + local uploads/
-//! cargo xtask deploy [--branch B]   build on the VPS, migrate, restart, health-check
+//! cargo xtask build-linux           build & verify x86_64 Ubuntu 20.04 binary in Docker
+//! cargo xtask deploy [--branch B]   build in Docker (ubuntu:20.04), upload, migrate, restart
 //! cargo xtask rollback              previous binary back, restart, health-check
 //! cargo xtask errors [--lines N]    tail of the newest local error log
 //! cargo xtask errors-remote [-n N]  same, on the VPS
@@ -55,6 +56,11 @@ fn run() -> Result<()> {
                 .context("usage: cargo xtask restore backups/<timestamp>")?;
             restore(Path::new(dir), rest.iter().any(|a| a == "--yes"))
         }
+        "build-linux" => {
+            let bin = build_linux()?;
+            println!("✓ built and verified {}", bin.display());
+            Ok(())
+        }
         "deploy" => deploy(flag_value(rest, "--branch")),
         "rollback" => rollback(),
         "errors" => errors_local(lines_arg(rest)?),
@@ -67,7 +73,7 @@ fn run() -> Result<()> {
                 include_str!("main.rs")
                     .lines()
                     .skip(4)
-                    .take(9)
+                    .take(10)
                     .filter(|l| !l.contains("```"))
                     .map(|l| l.trim_start_matches("//! "))
                     .collect::<Vec<_>>()
@@ -235,6 +241,35 @@ impl Vps {
             );
         }
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+    }
+
+    /// Streams a local file to `remote_path` over SSH (avoids Windows `scp` quoting quirks).
+    fn upload_file(&self, local: &Path, remote_path: &str) -> Result<()> {
+        let remote_dir = remote_path
+            .rsplit_once('/')
+            .map(|(dir, _)| dir)
+            .unwrap_or(".");
+        let mut child = self
+            .ssh()
+            .arg(format!(
+                "mkdir -p {} && cat > {}",
+                sh_quote(remote_dir),
+                sh_quote(remote_path)
+            ))
+            .stdin(Stdio::piped())
+            .spawn()
+            .context("failed to start ssh for file upload")?;
+        let mut file = fs::File::open(local)
+            .with_context(|| format!("failed to open {}", local.display()))?;
+        let mut stdin = child.stdin.take().context("ssh stdin unavailable")?;
+        std::io::copy(&mut file, &mut stdin)
+            .with_context(|| format!("failed to stream {} over ssh", local.display()))?;
+        drop(stdin);
+        let status = child.wait().context("ssh upload did not finish")?;
+        if !status.success() {
+            bail!("upload to {remote_path} failed ({status})");
+        }
+        Ok(())
     }
 }
 
@@ -479,6 +514,184 @@ fn restore(dir: &Path, yes: bool) -> Result<()> {
     Ok(())
 }
 
+// ----------------------------------------------------- linux Docker build
+
+const BUILD_LINUX_IMAGE: &str = "hoopoe/build-linux";
+const LINUX_BINARY_OUT: &str = "target/linux/hoopoe-cms";
+const MAX_GLIBC_VERSION: (u32, u32) = (2, 31); // Ubuntu 20.04 LTS
+
+fn rust_toolchain_channel(toml_text: &str) -> Result<String> {
+    toml_text
+        .lines()
+        .filter_map(|l| l.split_once('='))
+        .find(|(k, _)| k.trim() == "channel")
+        .map(|(_, v)| v.trim().trim_matches('"').trim_matches('\'').to_string())
+        .filter(|v| !v.is_empty())
+        .context("rust-toolchain.toml is missing `channel`")
+}
+
+/// Verifies ELF64 little-endian x86_64 executable/PIE header bytes.
+fn verify_linux_elf(bytes: &[u8]) -> Result<()> {
+    if bytes.len() < 20 {
+        bail!("binary is too small to be a valid ELF file ({} bytes)", bytes.len());
+    }
+    if &bytes[0..4] != b"\x7fELF" {
+        bail!("binary is not an ELF file (got magic {:?})", &bytes[0..4]);
+    }
+    if bytes[4] != 2 {
+        bail!("binary is not 64-bit ELF (EI_CLASS={})", bytes[4]);
+    }
+    if bytes[5] != 1 {
+        bail!("binary is not little-endian ELF (EI_DATA={})", bytes[5]);
+    }
+    let e_type = u16::from_le_bytes([bytes[16], bytes[17]]);
+    if e_type != 2 && e_type != 3 {
+        bail!("binary is not an executable or PIE ELF (e_type={e_type})");
+    }
+    let e_machine = u16::from_le_bytes([bytes[18], bytes[19]]);
+    if e_machine != 62 {
+        bail!("binary is not x86_64 (e_machine={e_machine}, expected 62)");
+    }
+    Ok(())
+}
+
+/// Verifies a compiled Linux binary on disk (size + ELF64 x86_64 header).
+fn verify_linux_binary(path: &Path) -> Result<()> {
+    let meta = fs::metadata(path)
+        .with_context(|| format!("missing Linux binary at {}", path.display()))?;
+    if meta.len() == 0 {
+        bail!("Linux binary at {} is empty", path.display());
+    }
+    let mut header = [0u8; 64];
+    let mut f = fs::File::open(path)
+        .with_context(|| format!("failed to open {}", path.display()))?;
+    let n = f.read(&mut header)?;
+    verify_linux_elf(&header[..n])
+}
+
+/// Parses `objdump -T` / `readelf -V` style `GLIBC_X.Y` tokens and returns the highest version.
+fn max_glibc_version(text: &str) -> Option<(u32, u32)> {
+    let mut max_ver: Option<(u32, u32)> = None;
+    let mut rest = text;
+    while let Some(idx) = rest.find("GLIBC_") {
+        let after = &rest[idx + 6..];
+        let digits: String = after
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .collect();
+        let mut parts = digits.split('.');
+        if let (Some(maj), Some(min)) = (parts.next(), parts.next()) {
+            if let (Ok(maj), Ok(min)) = (maj.parse::<u32>(), min.parse::<u32>()) {
+                if max_ver.is_none_or(|cur| (maj, min) > cur) {
+                    max_ver = Some((maj, min));
+                }
+            }
+        }
+        rest = after;
+    }
+    max_ver
+}
+
+/// Builds `hoopoe-cms` inside `ubuntu:20.04` Docker (glibc 2.31) so it runs
+/// safely on the VPS without keeping `target/` or running `cargo build` there.
+fn build_linux() -> Result<PathBuf> {
+    let toolchain_toml =
+        fs::read_to_string("rust-toolchain.toml").context("failed to read rust-toolchain.toml")?;
+    let rust_ver = rust_toolchain_channel(&toolchain_toml)?;
+    let image_tag = format!("{BUILD_LINUX_IMAGE}:{rust_ver}");
+
+    println!("→ ensuring Docker builder image {image_tag} (ubuntu:20.04 / glibc 2.31)");
+    let status = Command::new("docker")
+        .args([
+            "build",
+            "--build-arg",
+            &format!("RUST_VERSION={rust_ver}"),
+            "-t",
+            &image_tag,
+            "docker/build-linux",
+        ])
+        .status()
+        .context("failed to run docker (is Docker Desktop running?)")?;
+    if !status.success() {
+        bail!("docker build failed ({status})");
+    }
+
+    let cwd = std::env::current_dir()?;
+    let mount = format!("{}:/app", cwd.display());
+    println!("→ building release binary inside Docker (target cached in hoopoe-target-linux)");
+    let inner = r#"set -euo pipefail
+cargo build --release --locked --bin hoopoe-cms
+mkdir -p /app/target/linux
+cp "$CARGO_TARGET_DIR/release/hoopoe-cms" /app/target/linux/hoopoe-cms
+chmod +x /app/target/linux/hoopoe-cms
+/app/target/linux/hoopoe-cms --help >/dev/null
+echo "→ glibc versions required:"
+readelf -V /app/target/linux/hoopoe-cms | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 5 || true
+"#;
+    let status = Command::new("docker")
+        .args([
+            "run",
+            "--rm",
+            "-v",
+            &mount,
+            "-v",
+            "hoopoe-cargo-registry:/usr/local/cargo/registry",
+            "-v",
+            "hoopoe-cargo-git:/usr/local/cargo/git",
+            "-v",
+            "hoopoe-target-linux:/cargo-target",
+            "-e",
+            "CARGO_TARGET_DIR=/cargo-target",
+            "-w",
+            "/app",
+            &image_tag,
+            "bash",
+            "-c",
+            inner,
+        ])
+        .status()
+        .context("docker run failed")?;
+    if !status.success() {
+        bail!("Linux release build failed ({status})");
+    }
+
+    let out = PathBuf::from(LINUX_BINARY_OUT);
+    verify_linux_binary(&out)?;
+
+    // Double-check the highest required GLIBC symbol does not exceed Ubuntu 20.04 (2.31).
+    let readelf_out = Command::new("docker")
+        .args([
+            "run",
+            "--rm",
+            "-v",
+            &mount,
+            &image_tag,
+            "readelf",
+            "-V",
+            "/app/target/linux/hoopoe-cms",
+        ])
+        .output();
+    if let Ok(o) = readelf_out {
+        if o.status.success() {
+            let text = String::from_utf8_lossy(&o.stdout);
+            if let Some(max_ver) = max_glibc_version(&text) {
+                if max_ver > MAX_GLIBC_VERSION {
+                    bail!(
+                        "binary requires GLIBC_{}.{}, newer than Ubuntu 20.04's GLIBC_{}.{}",
+                        max_ver.0,
+                        max_ver.1,
+                        MAX_GLIBC_VERSION.0,
+                        MAX_GLIBC_VERSION.1
+                    );
+                }
+                println!("✓ ELF64 x86_64 verified (max GLIBC_{}.{})", max_ver.0, max_ver.1);
+            }
+        }
+    }
+
+    Ok(out)
+}
+
 // ------------------------------------------------------------ deploy etc.
 
 fn health_check_snippet(v: &Vps) -> String {
@@ -536,14 +749,14 @@ fn ensure_pushed(branch: &str) -> Result<()> {
     Ok(())
 }
 
-fn deploy(branch: Option<String>) -> Result<()> {
-    let v = vps()?;
-    let branch = branch.unwrap_or_else(|| v.branch.clone());
-    ensure_pushed(&branch)?;
-    let script = format!(
+fn deploy_script(v: &Vps, branch: &str, expected_sha256: &str) -> String {
+    format!(
         r#"set -euo pipefail
-if [ -f "$HOME/.cargo/env" ]; then . "$HOME/.cargo/env"; fi
 cd {dir}
+echo "→ verifying uploaded binary checksum"
+echo "{sha}  target/release/hoopoe-cms.upload" | sha256sum -c -
+chmod +x target/release/hoopoe-cms.upload
+
 echo "→ fetching {branch}"
 git fetch --quiet origin {branch}
 git checkout --quiet {branch}
@@ -558,21 +771,11 @@ rm -rf .uploads-keep
 echo "  now at $(git log -1 --format='%h %s')"
 
 BIN=target/release/hoopoe-cms
-if [ -f "$BIN" ]; then cp "$BIN" "$BIN.prev.pending"; fi
+if [ -f "$BIN" ]; then cp "$BIN" "$BIN.prev"; fi
 
-MEM_KB=$(awk '/MemTotal/ {{print $2}}' /proc/meminfo)
-if [ "$MEM_KB" -le 1100000 ]; then export CARGO_BUILD_JOBS=1; fi
-
-echo "→ building (the old binary keeps serving meanwhile)"
-if ! cargo build --release --locked; then
-  rm -f "$BIN.prev.pending"
-  echo "✗ build failed — nothing was stopped, the site is still on the old version" >&2
-  exit 1
-fi
-if [ -f "$BIN.prev.pending" ]; then mv "$BIN.prev.pending" "$BIN.prev"; fi
-
-echo "→ stop, migrate, start"
+echo "→ stop, swap binary, migrate, start"
 {stop}
+mv -f "$BIN.upload" "$BIN"
 if ! "$BIN" migrate; then
   echo "✗ migration failed — starting the PREVIOUS binary again" >&2
   if [ -f "$BIN.prev" ]; then cp "$BIN.prev" "$BIN.rollback" && mv -f "$BIN.rollback" "$BIN"; fi
@@ -583,11 +786,30 @@ fi
 {health}
 "#,
         dir = sh_quote(&v.remote_dir),
-        branch = sh_quote(&branch),
-        stop = systemctl(&v, "stop"),
-        start = systemctl(&v, "start"),
-        health = health_check_snippet(&v),
+        branch = sh_quote(branch),
+        sha = expected_sha256,
+        stop = systemctl(v, "stop"),
+        start = systemctl(v, "start"),
+        health = health_check_snippet(v),
+    )
+}
+
+fn deploy(branch: Option<String>) -> Result<()> {
+    let v = vps()?;
+    let branch = branch.unwrap_or_else(|| v.branch.clone());
+    ensure_pushed(&branch)?;
+
+    let local_bin = build_linux()?;
+    let sha = sha256_file(&local_bin)?;
+    let size_mb = fs::metadata(&local_bin)?.len() as f64 / (1024.0 * 1024.0);
+    let remote_upload = format!(
+        "{}/target/release/hoopoe-cms.upload",
+        v.remote_dir.trim_end_matches('/')
     );
+    println!("→ uploading {size_mb:.1} MB binary to {remote_upload}");
+    v.upload_file(&local_bin, &remote_upload)?;
+
+    let script = deploy_script(&v, &branch, &sha);
     v.run_script(&script)?;
     println!("✓ deployed {branch}. Add an entry to CHANGELOG.md and tag the release.");
     Ok(())
@@ -760,5 +982,88 @@ mod tests {
     fn quotes_for_bash() {
         assert_eq!(sh_quote("/root/my site"), "'/root/my site'");
         assert_eq!(sh_quote("it's"), r"'it'\''s'");
+    }
+
+    fn make_elf_header(class: u8, data: u8, e_type: u16, e_machine: u16) -> [u8; 64] {
+        let mut h = [0u8; 64];
+        h[0..4].copy_from_slice(b"\x7fELF");
+        h[4] = class;
+        h[5] = data;
+        h[16..18].copy_from_slice(&e_type.to_le_bytes());
+        h[18..20].copy_from_slice(&e_machine.to_le_bytes());
+        h
+    }
+
+    #[test]
+    fn verify_linux_elf_accepts_x86_64_pie_and_exec() {
+        assert!(verify_linux_elf(&make_elf_header(2, 1, 2, 62)).is_ok());
+        assert!(verify_linux_elf(&make_elf_header(2, 1, 3, 62)).is_ok());
+    }
+
+    #[test]
+    fn verify_linux_elf_rejects_windows_pe_and_wrong_arch() {
+        // Truncated
+        assert!(verify_linux_elf(b"\x7fELF").is_err());
+        // Windows MZ / PE header
+        let mut mz = [0u8; 64];
+        mz[0..2].copy_from_slice(b"MZ");
+        assert!(verify_linux_elf(&mz).is_err());
+        // 32-bit ELF
+        assert!(verify_linux_elf(&make_elf_header(1, 1, 3, 62)).is_err());
+        // Big-endian ELF
+        assert!(verify_linux_elf(&make_elf_header(2, 2, 3, 62)).is_err());
+        // Shared object / relocatable (e_type = 1)
+        assert!(verify_linux_elf(&make_elf_header(2, 1, 1, 62)).is_err());
+        // ARM64 (e_machine = 183)
+        assert!(verify_linux_elf(&make_elf_header(2, 1, 3, 183)).is_err());
+    }
+
+    #[test]
+    fn verify_linux_binary_checks_file_on_disk() {
+        let dir = std::env::temp_dir().join(format!("xtask_elf_test_{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("hoopoe-cms");
+        let empty = dir.join("empty");
+        fs::write(&good, make_elf_header(2, 1, 3, 62)).unwrap();
+        fs::write(&empty, []).unwrap();
+
+        assert!(verify_linux_binary(&good).is_ok());
+        assert!(verify_linux_binary(&empty).is_err());
+        assert!(verify_linux_binary(&dir.join("missing")).is_err());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parses_max_glibc_version() {
+        let sample = "  0x0010: Rev: 1  Flags: none  Index: 2  Cnt: 1  Name: GLIBC_2.2.5\n  0x0020: Name: GLIBC_2.17\n  0x0030: Name: GLIBC_2.31\n";
+        assert_eq!(max_glibc_version(sample), Some((2, 31)));
+        assert_eq!(max_glibc_version("no glibc here"), None);
+    }
+
+    #[test]
+    fn parses_rust_toolchain_channel() {
+        let toml = "[toolchain]\nchannel = \"1.99.0\"\ncomponents = [\"rustfmt\"]\n";
+        assert_eq!(rust_toolchain_channel(toml).unwrap(), "1.99.0");
+    }
+
+    #[test]
+    fn deploy_script_skips_remote_cargo_build_and_verifies_sha() {
+        let v = Vps {
+            host: "1.2.3.4".into(),
+            port: "22".into(),
+            user: "root".into(),
+            ssh_key: None,
+            remote_dir: "/root/lulu-website".into(),
+            branch: "master".into(),
+            service: "hoopoe-cms".into(),
+            app_port: "8000".into(),
+        };
+        let s = deploy_script(&v, "master", "deadbeef");
+        assert!(!s.contains("cargo build"));
+        assert!(s.contains("deadbeef  target/release/hoopoe-cms.upload"));
+        assert!(s.contains("sha256sum -c -"));
+        assert!(s.contains("mv -f \"$BIN.upload\" \"$BIN\""));
+        assert!(s.contains("\"$BIN\" migrate"));
     }
 }
