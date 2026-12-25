@@ -39,6 +39,9 @@ vps.config.yaml
 .idea/
 .vscode/
 
+# Local planning / working docs
+/docs/
+
 # CI config is kept locally only until a CI service is set up
 /.github/
 # Extra per-target VPS configs (e.g. vps.proper.yaml)
