@@ -24,6 +24,7 @@ diesel::table! {
         email -> Text,
         instagram_handle -> Text,
         instagram_link -> Text,
+        layout -> Text,
         created_at -> Timestamptz,
         updated_at -> Timestamptz,
     }
@@ -92,6 +93,7 @@ diesel::table! {
         lead -> Text,
         process_label -> Text,
         process_title -> Text,
+        layout -> Text,
         position -> Int4,
         created_at -> Timestamptz,
         updated_at -> Timestamptz,

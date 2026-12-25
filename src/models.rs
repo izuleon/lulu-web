@@ -95,6 +95,9 @@ pub struct DynamicSection {
     /// Heading above the process cards (`about`).
     #[serde(default)]
     pub process_title: String,
+    /// Optional layout variant (e.g. `split` for `about`).
+    #[serde(default)]
+    pub layout: String,
     /// Numbered process / highlight cards (`about`).
     #[serde(default)]
     pub process: Vec<ProcessStep>,
@@ -220,6 +223,8 @@ pub struct ContactContent {
     pub instagram_handle: String,
     #[serde(default)]
     pub instagram_link: String,
+    #[serde(default)]
+    pub layout: String,
 }
 
 impl SiteContent {

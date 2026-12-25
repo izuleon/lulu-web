@@ -61,6 +61,7 @@ pub struct ContactRow {
     pub email: String,
     pub instagram_handle: String,
     pub instagram_link: String,
+    pub layout: String,
 }
 
 // --------------------------------------------------------------- sections
@@ -77,6 +78,7 @@ pub struct SectionRow {
     pub lead: String,
     pub process_label: String,
     pub process_title: String,
+    pub layout: String,
     pub position: i32,
 }
 
@@ -91,6 +93,7 @@ pub struct NewSection<'a> {
     pub lead: &'a str,
     pub process_label: &'a str,
     pub process_title: &'a str,
+    pub layout: &'a str,
     pub position: i32,
 }
 

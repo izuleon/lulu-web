@@ -1,2 +1,21 @@
-/* "Story & Highlights" (about) — uses the shared .hoopoe-card / .card-num.
-   Nothing section-specific yet; add rules here, not in base.css. */
+/* "Story & Highlights" (about) — uses the shared .hoopoe-card / .card-num. */
+
+.section-about-split .section-title {
+  line-height: 1.2;
+}
+
+.section-about-split .about-split-body {
+  padding-top: 0.25rem;
+}
+
+.section-about-split .about-split-p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+@media (min-width: 992px) {
+  .section-about-split .about-split-body {
+    padding-top: 1.75rem;
+  }
+}

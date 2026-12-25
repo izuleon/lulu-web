@@ -1,6 +1,6 @@
 // Editor for the static bottom section: contact + footer.
 import { html, raw } from '../../../shared/js/dom.js';
-import { input, textarea, wireframeBox } from '../fields.js';
+import { input, select, textarea, wireframeBox } from '../fields.js';
 
 const wireframe = `
   <div class="wf-box mb-2 wf-narrow">Section Label</div>
@@ -20,6 +20,10 @@ export function renderContactEditor(c) {
     <h2 class="h5 mb-3">Contact &amp; Footer <span class="type-badge ms-2">Static Bottom</span></h2>
     ${raw(wireframeBox(wireframe))}
     <div class="row g-3">
+      ${raw(select('Layout', 'contact.layout', k.layout || 'default', [
+        { value: 'default', label: 'Stacked (Default)' },
+        { value: 'split', label: 'Split (Info Left, Card Right)' },
+      ]))}
       ${raw(input('Section Label', 'contact.label', k.label))}
       ${raw(input('Section Title', 'contact.title', k.title))}
       ${raw(textarea('Section Lead', 'contact.lead', k.lead))}

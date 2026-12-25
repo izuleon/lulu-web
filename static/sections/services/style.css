@@ -1,2 +1,8 @@
 /* "Card Grid" (services) — uses the shared .hoopoe-card / .card-num.
    Nothing section-specific yet; add rules here, not in base.css. */
+
+.section-services-split .section-split-lead {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.7;
+}

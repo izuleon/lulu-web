@@ -1,9 +1,9 @@
 // Admin editor for "Card Grid" (section_type = services).
 import { html, raw, rawJoin } from '../../shared/js/dom.js';
-import { addButton, input, itemHeader, textarea } from '../../pages/admin/fields.js';
+import { addButton, input, itemHeader, select, textarea } from '../../pages/admin/fields.js';
 
 export function defaults(num) {
-  return { nav_label: 'Services', label: `${num} — New Section`, title: 'Our Services', services: [] };
+  return { nav_label: 'Services', label: `${num} — New Section`, title: 'Our Services', layout: 'default', services: [] };
 }
 
 export const items = {
@@ -22,6 +22,12 @@ export function renderEditor(sec, idx) {
       </div>
     </div>`);
   return html`
+    <div class="row g-3 mb-3">
+      ${raw(select('Layout', `${p}.layout`, sec.layout || 'default', [
+        { value: 'default', label: 'Stacked (Default)' },
+        { value: 'split', label: 'Split (Title Left, Text Right)' },
+      ]))}
+    </div>
     <h3 class="h6 mt-4 mb-3 text-soft">Service Cards</h3>
     ${rawJoin(cards)}
     ${raw(addButton('+ Add Service', `${p}.services`, 'service'))}`;

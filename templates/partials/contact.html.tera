@@ -1,5 +1,49 @@
-<section id="contact">
+<section id="contact"{% if contact.layout == 'split' %} class="section-contact-split"{% endif %}>
   <div class="container">
+    {%- if contact.layout == 'split' %}
+    <div class="row g-4 g-lg-5 align-items-center">
+      <div class="col-12 col-lg-6">
+        <div class="section-label">{{ contact.label }}</div>
+        <h2 class="section-title">{{ contact.title }}</h2>
+        <p class="section-lead">{{ contact.lead }}</p>
+        {%- if contact.cta_text %}
+        <div class="mt-4">
+          <a href="{{ contact.cta_link }}" target="_blank" rel="noopener" class="btn btn-accent rounded-pill px-4 py-2 fw-medium">{{ contact.cta_text }}</a>
+        </div>
+        {%- endif %}
+      </div>
+      <div class="col-12 col-lg-5 offset-lg-1">
+        <div class="card hoopoe-card p-4 p-lg-5">
+          <div class="card-body p-0 d-flex flex-column gap-4">
+            {%- if contact.location %}
+            <div>
+              <div class="contact-item-label">{{ t(key="contact.location") }}</div>
+              <div class="fw-medium">{{ contact.location }}</div>
+            </div>
+            {%- endif %}
+            {%- if contact.phone_display %}
+            <div>
+              <div class="contact-item-label">{{ t(key="contact.phone") }}</div>
+              <div class="fw-medium"><a href="{{ contact.phone_link }}" target="_blank" rel="noopener">{{ contact.phone_display }}</a></div>
+            </div>
+            {%- endif %}
+            {%- if contact.email %}
+            <div>
+              <div class="contact-item-label">{{ t(key="contact.email") }}</div>
+              <div class="fw-medium"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></div>
+            </div>
+            {%- endif %}
+            {%- if contact.instagram_handle %}
+            <div>
+              <div class="contact-item-label">{{ t(key="contact.instagram") }}</div>
+              <div class="fw-medium"><a href="{{ contact.instagram_link }}" target="_blank" rel="noopener">{{ contact.instagram_handle }}</a></div>
+            </div>
+            {%- endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {%- else %}
     <div class="section-label">{{ contact.label }}</div>
     <h2 class="section-title">{{ contact.title }}</h2>
     <p class="section-lead">{{ contact.lead }}</p>
@@ -26,5 +70,6 @@
         <div><a href="{{ contact.instagram_link }}" target="_blank" rel="noopener">{{ contact.instagram_handle }}</a></div>
       </div>
     </div>
+    {%- endif %}
   </div>
 </section>

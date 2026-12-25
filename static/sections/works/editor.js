@@ -7,6 +7,7 @@ export function defaults(num) {
     nav_label: 'Work',
     label: `${num} — New Section`,
     title: 'Selected Works',
+    layout: 'default',
     work_categories: [
       { id: 'all', label: 'All Projects' },
       { id: 'campaign', label: 'Campaign & Documentary' },
@@ -80,6 +81,12 @@ export function renderEditor(sec, idx) {
   });
 
   return html`
+    <div class="row g-3 mb-3">
+      ${raw(select('Layout', `${p}.layout`, sec.layout || 'default', [
+        { value: 'default', label: 'Stacked (Default)' },
+        { value: 'split', label: 'Split (Title Left, Text Right)' },
+      ]))}
+    </div>
     <h3 class="h6 mt-4 mb-2 text-soft">Filter Categories</h3>
     ${rawJoin(catRows)}
     ${raw(addButton('+ Add Category', `${p}.work_categories`, 'category'))}

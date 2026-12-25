@@ -146,6 +146,7 @@ impl ContentRepo for PgConnection {
                 lead: s.lead,
                 process_label: s.process_label,
                 process_title: s.process_title,
+                layout: s.layout,
             })
             .collect();
 
@@ -228,6 +229,7 @@ fn write_sections(conn: &mut PgConnection, secs: &[DynamicSection]) -> DbResult<
                 lead: &sec.lead,
                 process_label: &sec.process_label,
                 process_title: &sec.process_title,
+                layout: &sec.layout,
                 position: to_i32(pos)?,
             })
             .returning(sections::id)
@@ -427,6 +429,7 @@ fn contact_from_row(c: ContactRow) -> ContactContent {
         email: c.email,
         instagram_handle: c.instagram_handle,
         instagram_link: c.instagram_link,
+        layout: c.layout,
     }
 }
 
@@ -444,5 +447,6 @@ fn contact_to_row(c: &ContactContent) -> ContactRow {
         email: c.email.clone(),
         instagram_handle: c.instagram_handle.clone(),
         instagram_link: c.instagram_link.clone(),
+        layout: c.layout.clone(),
     }
 }

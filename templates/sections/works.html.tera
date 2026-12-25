@@ -1,13 +1,27 @@
 {# "Filterable Showcase": category pills, card grid, detail modal (JS).
-   Fields: label, title, lead, work_categories[], works[]
+   Fields: label, title, layout ('default' | 'split'), lead, work_categories[], works[]
    Behaviour: static/sections/works/{filter,modal,carousel}.js #}
 {% import "macros/image.html.tera" as img %}
-<section id="{{ sec.id }}" class="section-works" data-works-section="{{ sec_idx }}">
+<section id="{{ sec.id }}" class="section-works{% if sec.layout == 'split' %} section-works-split{% endif %}" data-works-section="{{ sec_idx }}">
   <div class="container">
+    {%- if sec.layout == 'split' %}
+    <div class="row g-4 g-lg-5 align-items-end mb-2">
+      <div class="col-12 col-lg-5">
+        <div class="section-label">{{ sec.label }}</div>
+        <h2 class="section-title mb-0">{{ sec.title }}</h2>
+      </div>
+      <div class="col-12 col-lg-7">
+        {%- if sec.lead %}
+        <p class="section-split-lead mb-0">{{ sec.lead }}</p>
+        {%- endif %}
+      </div>
+    </div>
+    {%- else %}
     <div class="section-label">{{ sec.label }}</div>
     <h2 class="section-title">{{ sec.title }}</h2>
     {%- if sec.lead %}
     <p class="section-lead">{{ sec.lead }}</p>
+    {%- endif %}
     {%- endif %}
     <div class="pill-group pill-filters my-4" role="group" aria-label="{{ sec.title }}" data-pill-group data-filter-grid="workGrid-{{ sec_idx }}">
       <div class="pill-group-slider" aria-hidden="true"></div>

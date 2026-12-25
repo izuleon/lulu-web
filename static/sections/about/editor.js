@@ -1,6 +1,6 @@
 // Admin editor for "Story & Highlights" (section_type = about).
 import { html, raw, rawJoin } from '../../shared/js/dom.js';
-import { addButton, input, itemHeader, textarea } from '../../pages/admin/fields.js';
+import { addButton, input, itemHeader, select, textarea } from '../../pages/admin/fields.js';
 
 /** New-section defaults. */
 export function defaults(num) {
@@ -8,6 +8,7 @@ export function defaults(num) {
     nav_label: 'About',
     label: `${num} — New Section`,
     title: 'About Us',
+    layout: 'default',
     paragraphs: ['Write your story here...'],
     process_label: 'What We Execute',
     process_title: 'Our Process',
@@ -33,6 +34,10 @@ export function renderEditor(sec, idx) {
     </div>`);
   return html`
     <div class="row g-3 mb-3">
+      ${raw(select('Layout', `${p}.layout`, sec.layout || 'default', [
+        { value: 'default', label: 'Stacked (Default)' },
+        { value: 'split', label: 'Split (Title Left, Text Right)' },
+      ]))}
       ${raw(textarea('Paragraphs (one per line)', `${p}.paragraphs`, sec.paragraphs, { rows: 4, lines: true }))}
       ${raw(input('Process Eyebrow', `${p}.process_label`, sec.process_label))}
       ${raw(input('Process Heading', `${p}.process_title`, sec.process_title))}

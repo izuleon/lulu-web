@@ -151,3 +151,9 @@
     height: 320px;
   }
 }
+
+.section-works-split .section-split-lead {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.7;
+}
