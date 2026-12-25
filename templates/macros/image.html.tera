@@ -1,0 +1,14 @@
+{#
+  responsive_image(img, alt, sizes, class, priority)
+
+  `img` is an ImageView from the `images` map (src, srcset, width, height).
+  Renders <picture> with a WebP srcset and the original as fallback, plus
+  width/height (prevents layout shift). Lazy by default; `priority=true`
+  (hero) loads eagerly with fetchpriority="high".
+#}
+{% macro responsive_image(img, alt="", sizes="100vw", class="", priority=false) -%}
+<picture class="rimg">
+  {%- if img.srcset %}<source type="image/webp" srcset="{{ img.srcset }}" sizes="{{ sizes }}" />{% endif -%}
+  <img src="{{ img.src }}" alt="{{ alt }}"{% if class %} class="{{ class }}"{% endif %}{% if img.width %} width="{{ img.width }}" height="{{ img.height }}"{% endif %}{% if priority %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async" />
+</picture>
+{%- endmacro responsive_image %}

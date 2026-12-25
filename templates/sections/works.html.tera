@@ -1,0 +1,43 @@
+{# "Filterable Showcase": category pills, card grid, detail modal (JS).
+   Fields: label, title, lead, work_categories[], works[]
+   Behaviour: static/sections/works/{filter,modal,carousel}.js #}
+{% import "macros/image.html.tera" as img %}
+<section id="{{ sec.id }}" class="section-works" data-works-section="{{ sec_idx }}">
+  <div class="container">
+    <div class="section-label">{{ sec.label }}</div>
+    <h2 class="section-title">{{ sec.title }}</h2>
+    {%- if sec.lead %}
+    <p class="section-lead">{{ sec.lead }}</p>
+    {%- endif %}
+    <div class="pill-group pill-filters my-4" role="group" aria-label="{{ sec.title }}" data-pill-group data-filter-grid="workGrid-{{ sec_idx }}">
+      <div class="pill-group-slider" aria-hidden="true"></div>
+      {%- if sec.work_categories | length > 0 %}
+      {%- for cat in sec.work_categories %}
+      <button type="button" class="btn btn-sm rounded-pill px-3 pill-group-item filter-btn{% if loop.first %} active{% endif %}" data-category="{{ cat.id }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}">{{ cat.label }}</button>
+      {%- endfor %}
+      {%- else %}
+      <button type="button" class="btn btn-sm rounded-pill px-3 pill-group-item filter-btn active" data-category="all" aria-pressed="true">{{ t(key="work.all_projects") }}</button>
+      {%- endif %}
+    </div>
+    <div class="row g-3" id="workGrid-{{ sec_idx }}">
+      {%- for w in sec.works %}
+      <div class="col-12 col-md-6 col-lg-4 work-col" data-category="{{ w.category }}">
+        <article class="card hoopoe-card work-card h-100 p-3" data-work-index="{{ loop.index0 }}">
+          <div class="card-body d-flex flex-column justify-content-between p-2">
+            <div>
+              {%- if w.cover_image %}
+              {{ img::responsive_image(img=images[w.cover_image], alt=w.title, class="work-thumb mb-3", sizes="(min-width: 992px) 30vw, (min-width: 768px) 45vw, 100vw") }}
+              {%- endif %}
+              <div class="work-tag mb-2">{{ w.tag }}</div>
+              <h3 class="h5 mb-2">{{ w.title }}</h3>
+              <p class="small text-secondary mb-3">{{ w.summary }}</p>
+            </div>
+            <a href="/work/{{ w.slug }}" class="btn btn-link p-0 text-start text-decoration-none work-link" data-open-work>{{ t(key="work.view_details") }}</a>
+          </div>
+        </article>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+  <script type="application/json" id="works-data-{{ sec_idx }}">{{ works_json | safe }}</script>
+</section>

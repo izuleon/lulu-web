@@ -1,0 +1,56 @@
+/*
+ * Light Gallery — design tokens. Same token names as dark-studio; only the
+ * values differ. Token reference: context/themes.md
+ */
+:root {
+  --color-bg: #f7f5f2;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f2efea;
+  --color-surface-raised: #ffffff;
+  --color-input: #ffffff;
+  --color-media-bg: #efebe5;
+  --color-header-bg: rgba(247, 245, 242, 0.92);
+
+  --color-border: #e3ddd4;
+  --color-border-strong: #b9b0a3;
+  --color-border-focus: #8a8176;
+
+  --color-text: #1b1a18;
+  --color-text-soft: #3b3834;
+  --color-text-muted: #6e675f;
+
+  --color-accent: #1b1a18;
+  --color-accent-contrast: #ffffff;
+  --color-danger: #b02a37;
+  --color-success: #146c43;
+
+  --color-overlay: rgba(255, 255, 255, 0.85);
+  --color-overlay-border: rgba(0, 0, 0, 0.15);
+  --color-indicator: rgba(0, 0, 0, 0.3);
+  --color-indicator-active: #1b1a18;
+  --color-banner-bg: #1b1a18;
+  --color-banner-text: #ffffff;
+
+  --color-wireframe-bg: #faf8f5;
+  --color-wireframe: #ece7e0;
+  --color-wireframe-border: #ddd6cc;
+  --color-wireframe-text: #6e675f;
+
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --weight-display: 600;
+  --tracking-display: 0;
+
+  --radius-card: 4px;
+  --radius-panel: 6px;
+  --radius-modal: 6px;
+  --radius-media: 2px;
+  --radius-pill: 999px;
+
+  --space-section: 5.5rem;
+  --space-hero-top: 6.5rem;
+
+  --transition-fast: 0.2s ease;
+  --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-slide: 0.28s;
+}

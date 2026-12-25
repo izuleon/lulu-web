@@ -1,0 +1,21 @@
+<header class="site-header sticky-top">
+  <nav class="navbar navbar-expand-md py-3" aria-label="Main">
+    <div class="container">
+      <a href="{% if page == 'home' %}#{% else %}/{% endif %}" class="navbar-brand d-flex flex-column m-0 p-0">
+        <span class="brand-name">{{ brand.name }}</span>
+        <span class="brand-sub">{{ brand.sub }}</span>
+      </a>
+      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{{ t(key='a11y.toggle_navigation') }}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+        <ul class="navbar-nav gap-md-3 mt-3 mt-md-0">
+          {%- for item in nav %}
+          <li class="nav-item"><a class="nav-link" href="{{ item.href }}">{{ item.label }}</a></li>
+          {%- endfor %}
+          <li class="nav-item"><a class="nav-link" href="{{ nav_prefix }}#contact">{{ t(key="nav.contact") }}</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

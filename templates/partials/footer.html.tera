@@ -1,0 +1,6 @@
+<footer class="site-footer py-4 text-center small">
+  <div class="container">
+    <div>{{ footer }}</div>
+    <a href="/admin" class="footer-cms-link d-inline-block mt-2" rel="nofollow">{{ t(key="footer.manage_content") }}</a>
+  </div>
+</footer>

@@ -1,0 +1,5 @@
+# Lints themselves are configured in src/lib.rs (#![deny(...)]).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+too-many-arguments-threshold = 9

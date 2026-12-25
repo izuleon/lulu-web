@@ -1,0 +1,47 @@
+# English UI strings used by templates via {{ t(key="...") }}.
+# Content (titles, descriptions, …) lives in the database, not here.
+# Adding Indonesian: copy this file to id.toml and translate (context/i18n.md).
+
+[a11y]
+skip_to_content = "Skip to content"
+toggle_navigation = "Toggle navigation"
+close = "Close"
+previous = "Previous"
+next = "Next"
+slide = "Slide"
+
+[nav]
+contact = "Contact"
+home = "Home"
+
+[contact]
+location = "Location"
+phone = "Phone / WhatsApp"
+email = "Email"
+instagram = "Instagram"
+
+[footer]
+manage_content = "Manage Content"
+
+[work]
+all_projects = "All Projects"
+view_details = "View Details →"
+client = "Client"
+year = "Year"
+overview = "Context & Overview"
+approach = "Visual Approach"
+deliverables = "Deliverables"
+inquire = "Inquire About Similar Project"
+open_full_page = "Open Full Page"
+back_to_section = "Back to all projects"
+previous_project = "Previous project"
+next_project = "Next project"
+empty = "—"
+
+[error]
+home = "Back to the home page"
+ref = "Error ref"
+not_found_title = "Page not found"
+
+[preview]
+exit = "Exit preview"

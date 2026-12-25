@@ -1,0 +1,71 @@
+{
+  "brand": { "name": "STYLEGUIDE STUDIO", "sub": "SAMPLE CONTENT" },
+  "hero": {
+    "eyebrow": "Sample eyebrow — Portrait Studio",
+    "title_line1": "SAMPLE",
+    "title_line2": "HEADLINE",
+    "tagline": "A tagline with wide tracking",
+    "description": "This page renders every component with fixed sample data, so design and theme changes can be checked without touching live content.",
+    "primary_cta_text": "Primary Button",
+    "primary_cta_link": "#works-sample",
+    "secondary_cta_text": "Secondary Button",
+    "secondary_cta_link": "#contact",
+    "image": "/static/shared/img/sample-portrait.svg"
+  },
+  "sections": [
+    {
+      "id": "about-sample", "section_type": "about", "nav_label": "About", "label": "01 — Story & Highlights",
+      "title": "Every face carries an unwritten narrative.",
+      "paragraphs": ["First paragraph of editorial copy. It is muted and limited to a comfortable line length.", "Second paragraph, to show the spacing between paragraphs."],
+      "process_label": "What We Execute", "process_title": "Our Process",
+      "process": [
+        { "num": "01", "title": "Discover", "description": "Short description of a process step." },
+        { "num": "02", "title": "Plan", "description": "Short description of a process step." },
+        { "num": "03", "title": "Shoot", "description": "Short description of a process step." },
+        { "num": "04", "title": "Deliver", "description": "Short description of a process step." }
+      ]
+    },
+    {
+      "id": "works-sample", "section_type": "works", "nav_label": "Work", "label": "02 — Filterable Showcase",
+      "title": "Work & Portfolio", "lead": "Click a card to open the detail modal with its carousel.",
+      "work_categories": [
+        { "id": "all", "label": "All Projects" },
+        { "id": "portrait", "label": "Portrait" },
+        { "id": "campaign", "label": "Campaign" }
+      ],
+      "works": [
+        { "slug": "sample-carousel", "category": "portrait", "tag": "Portrait", "title": "Sample With Carousel",
+          "summary": "A card with a cover image and three detail images.", "cover_image": "/static/shared/img/sample-portrait.svg",
+          "images": ["/static/shared/img/sample-portrait.svg", "/static/shared/img/sample-landscape.svg", "/static/shared/img/sample-portrait.svg?2"],
+          "details": "Context & overview text.", "approach": "Visual approach text.", "deliverables": "12 edited images.", "year": "2026", "client": "Sample Client" },
+        { "slug": "sample-single", "category": "campaign", "tag": "Campaign", "title": "Sample With One Image",
+          "summary": "A card whose modal shows a single image.", "cover_image": "/static/shared/img/sample-landscape.svg",
+          "images": ["/static/shared/img/sample-landscape.svg"], "details": "Only one detail image.", "year": "2025", "client": "Another Client" },
+        { "slug": "sample-no-image", "category": "portrait", "tag": "Portrait", "title": "Sample Without Images",
+          "summary": "A card with no images at all.", "details": "", "year": "", "client": "" }
+      ]
+    },
+    {
+      "id": "services-sample", "section_type": "services", "nav_label": "Services", "label": "03 — Card Grid",
+      "title": "What We Offer", "lead": "Numbered cards in a responsive grid.",
+      "services": [
+        { "num": "01", "title": "Portraits", "description": "Short card copy." },
+        { "num": "02", "title": "Campaigns", "description": "Short card copy." },
+        { "num": "03", "title": "Events", "description": "Short card copy." },
+        { "num": "04", "title": "Stories", "description": "Short card copy." }
+      ]
+    },
+    {
+      "id": "text-sample", "section_type": "text", "nav_label": "Text", "label": "04 — Text Block",
+      "title": "A plain text section", "lead": "Lead line under the heading.",
+      "paragraphs": ["Body paragraph one.", "Body paragraph two."]
+    }
+  ],
+  "contact": {
+    "label": "Contact", "title": "Let’s Connect", "lead": "Contact section with sample details.",
+    "cta_text": "Send a Message", "cta_link": "#contact", "location": "Jakarta, Indonesia",
+    "phone_display": "+62 000-0000-0000", "phone_link": "tel:+620000000000", "email": "hello@example.com",
+    "instagram_handle": "@example", "instagram_link": "https://instagram.com/example"
+  },
+  "footer": "© Sample footer text"
+}

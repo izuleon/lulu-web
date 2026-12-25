@@ -1,0 +1,10 @@
+DROP TABLE IF EXISTS work_images;
+DROP TABLE IF EXISTS works;
+DROP TABLE IF EXISTS work_categories;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS process_steps;
+DROP TABLE IF EXISTS section_paragraphs;
+DROP TABLE IF EXISTS sections;
+DROP TABLE IF EXISTS contact;
+DROP TABLE IF EXISTS hero;
+DROP TABLE IF EXISTS site_settings;

@@ -1,0 +1,104 @@
+{% extends "layouts/base.html.tera" %}
+{% import "macros/image.html.tera" as img %}
+{#
+  /work/<slug> — one portfolio item. Doc: context/pages/work-detail.md
+  Reads: work, section (id/title), detail_images, prev, next, contact.
+#}
+{% block og_type %}article{% endblock og_type %}
+{% block styles %}
+  <link rel="stylesheet" href="/static/sections/works/style.css" />
+  <link rel="stylesheet" href="/static/pages/work-detail/work-detail.css" />
+{% endblock styles %}
+
+{% block body %}
+  {% include "partials/nav.html.tera" %}
+  <main id="main">
+    <article class="work-detail">
+      <div class="container">
+        <a href="/#{{ section.id }}" class="work-link d-inline-block mb-4">← {{ t(key="work.back_to_section") }}</a>
+        <div class="work-tag mb-2">{{ work.tag }}</div>
+        <h1 class="mb-4">{{ work.title }}</h1>
+
+        {%- set count = detail_images | length %}
+        {%- if count > 1 %}
+        <div id="workCarousel" class="carousel slide modal-carousel position-relative mb-4" data-bs-ride="false" data-bs-touch="true" data-bs-interval="false">
+          <div class="modal-slide-counter" data-slide-counter data-total="{{ count }}">1 / {{ count }}</div>
+          <div class="carousel-indicators">
+            {%- for im in detail_images %}
+            <button type="button" data-bs-target="#workCarousel" data-bs-slide-to="{{ loop.index0 }}"{% if loop.first %} class="active" aria-current="true"{% endif %} aria-label="{{ t(key='a11y.slide') }} {{ loop.index }}"></button>
+            {%- endfor %}
+          </div>
+          <div class="carousel-inner">
+            {%- for im in detail_images %}
+            <div class="carousel-item{% if loop.first %} active{% endif %}">
+              {{ img::responsive_image(img=im, alt=work.title ~ " — " ~ loop.index, sizes="(min-width: 1200px) 1100px, 100vw", priority=loop.first) }}
+            </div>
+            {%- endfor %}
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#workCarousel" data-bs-slide="prev" aria-label="{{ t(key='a11y.previous') }}">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#workCarousel" data-bs-slide="next" aria-label="{{ t(key='a11y.next') }}">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+        {%- elif count == 1 %}
+        <div class="mb-4">
+          {{ img::responsive_image(img=detail_images[0], alt=work.title, class="modal-cover", sizes="(min-width: 1200px) 1100px, 100vw", priority=true) }}
+        </div>
+        {%- endif %}
+
+        <div class="modal-meta d-flex flex-wrap gap-4 py-3 mb-4">
+          <div>
+            <span class="modal-meta-label d-block">{{ t(key="work.client") }}</span>
+            <span>{% if work.client %}{{ work.client }}{% else %}{{ t(key="work.empty") }}{% endif %}</span>
+          </div>
+          <div>
+            <span class="modal-meta-label d-block">{{ t(key="work.year") }}</span>
+            <span>{% if work.year %}{{ work.year }}{% else %}{{ t(key="work.empty") }}{% endif %}</span>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-lg-8">
+            <div class="mb-4">
+              <h2 class="modal-section-label mb-1">{{ t(key="work.overview") }}</h2>
+              <p class="text-soft mb-0">{% if work.details %}{{ work.details }}{% else %}{{ work.summary }}{% endif %}</p>
+            </div>
+            {%- if work.approach %}
+            <div class="mb-4">
+              <h2 class="modal-section-label mb-1">{{ t(key="work.approach") }}</h2>
+              <p class="text-soft mb-0">{{ work.approach }}</p>
+            </div>
+            {%- endif %}
+            {%- if work.deliverables %}
+            <div class="mb-4">
+              <h2 class="modal-section-label mb-1">{{ t(key="work.deliverables") }}</h2>
+              <p class="text-soft mb-0">{{ work.deliverables }}</p>
+            </div>
+            {%- endif %}
+            <a href="/#contact" class="btn btn-accent rounded-pill px-4 mt-2">{{ t(key="work.inquire") }}</a>
+          </div>
+        </div>
+
+        <nav class="work-pager row g-3 mt-5" aria-label="{{ section.title }}">
+          <div class="col-12 col-md-6">
+            {%- if prev %}
+            <a href="/work/{{ prev.slug }}" rel="prev"><span class="work-pager-label d-block">← {{ t(key="work.previous_project") }}</span>{{ prev.title }}</a>
+            {%- endif %}
+          </div>
+          <div class="col-12 col-md-6 text-md-end">
+            {%- if next %}
+            <a href="/work/{{ next.slug }}" rel="next"><span class="work-pager-label d-block">{{ t(key="work.next_project") }} →</span>{{ next.title }}</a>
+            {%- endif %}
+          </div>
+        </nav>
+      </div>
+    </article>
+  </main>
+  {% include "partials/footer.html.tera" %}
+{% endblock body %}
+
+{% block scripts %}
+  <script type="module" src="/static/pages/work-detail/work-detail.js"></script>
+{% endblock scripts %}

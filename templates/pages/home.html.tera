@@ -1,0 +1,37 @@
+{% extends "layouts/base.html.tera" %}
+{% import "macros/image.html.tera" as img %}
+{# Macros must be imported by the page: included partials share its namespace. #}
+{#
+  Home page. Doc: context/pages/home.md
+  Reads: brand, hero, sections (pre-rendered partials), contact, footer.
+#}
+{% block styles %}
+  <link rel="stylesheet" href="/static/shared/components/pill-slider.css" />
+  <link rel="stylesheet" href="/static/pages/home/home.css" />
+  {%- for ty in section_types %}
+  <link rel="stylesheet" href="/static/sections/{{ ty }}/style.css" />
+  {%- endfor %}
+{% endblock styles %}
+
+{% block banner %}
+  {%- if preview_banner %}
+  <div class="preview-banner" role="status">{{ preview_banner }} <a href="/admin" class="text-decoration-underline ms-2">{{ t(key="preview.exit") }}</a></div>
+  {%- endif %}
+{% endblock banner %}
+
+{% block body %}
+  {% include "partials/nav.html.tera" %}
+  <main id="main">
+    {% include "partials/hero.html.tera" %}
+    {%- for html in sections_html %}
+    {{ html | safe }}
+    {%- endfor %}
+    {% include "partials/contact.html.tera" %}
+  </main>
+  {% include "partials/footer.html.tera" %}
+  {% include "partials/work-modal.html.tera" %}
+{% endblock body %}
+
+{% block scripts %}
+  <script type="module" src="/static/pages/home/home.js"></script>
+{% endblock scripts %}

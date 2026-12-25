@@ -1,0 +1,10 @@
+# Light Gallery — a bright, editorial alternative. Ships mainly to prove that
+# swapping a theme folder changes the whole look without touching templates.
+name = "Light Gallery"
+description = "Warm off-white gallery walls, ink-black type, serif headings."
+author = "Hoopoe Pictures"
+color_scheme = "light"
+preview = "preview.svg"
+fonts = [
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+]

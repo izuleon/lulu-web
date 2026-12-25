@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#f7f5f2"/>
+  <rect x="0" y="0" width="320" height="22" fill="#ffffff"/>
+  <rect x="12" y="8" width="60" height="6" rx="3" fill="#1b1a18"/>
+  <rect x="200" y="8" width="24" height="5" rx="2" fill="#6e675f"/>
+  <rect x="232" y="8" width="24" height="5" rx="2" fill="#6e675f"/>
+  <rect x="264" y="8" width="24" height="5" rx="2" fill="#6e675f"/>
+  <rect x="16" y="44" width="80" height="5" rx="2" fill="#6e675f"/>
+  <text x="16" y="78" font-family="Georgia, serif" font-size="24" fill="#1b1a18">HOOPOE</text>
+  <text x="16" y="104" font-family="Georgia, serif" font-size="24" fill="#1b1a18">PICTURES</text>
+  <rect x="16" y="114" width="160" height="5" rx="2" fill="#3b3834"/>
+  <rect x="16" y="132" width="64" height="16" rx="8" fill="#1b1a18"/>
+  <rect x="86" y="132" width="64" height="16" rx="8" fill="none" stroke="#b9b0a3"/>
+  <rect x="200" y="40" width="100" height="125" rx="3" fill="#ffffff" stroke="#e3ddd4"/>
+  <rect x="16" y="170" width="88" height="22" rx="2" fill="#ffffff" stroke="#e3ddd4"/>
+  <rect x="112" y="170" width="88" height="22" rx="2" fill="#ffffff" stroke="#e3ddd4"/>
+  <rect x="208" y="170" width="88" height="22" rx="2" fill="#ffffff" stroke="#e3ddd4"/>
+</svg>

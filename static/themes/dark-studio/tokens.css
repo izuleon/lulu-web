@@ -1,0 +1,67 @@
+/*
+ * Dark Studio — design tokens.
+ * This file is the ONLY place visual values live. Everything else uses
+ * var(--…). Token reference: context/themes.md
+ */
+:root {
+  /* Surfaces */
+  --color-bg: #0f0f0f;
+  --color-surface: #161616;          /* cards */
+  --color-surface-alt: #121212;      /* nested cards (admin item cards) */
+  --color-surface-raised: #141414;   /* modals */
+  --color-input: #1f1f1f;
+  --color-media-bg: #0b0b0b;         /* letterbox behind images */
+  --color-header-bg: rgba(15, 15, 15, 0.92);
+
+  /* Lines */
+  --color-border: #2a2a2a;
+  --color-border-strong: #555555;    /* hovered cards */
+  --color-border-focus: #666666;
+
+  /* Text */
+  --color-text: #f5f5f5;
+  --color-text-soft: #d4d4d4;        /* hero description, modal body */
+  --color-text-muted: #a3a3a3;
+
+  /* Accent (primary buttons, pill slider) */
+  --color-accent: #ffffff;
+  --color-accent-contrast: #0f0f0f;  /* text on the accent */
+  --color-danger: #dc3545;
+  --color-success: #198754;
+
+  /* Overlays on images (carousel controls, slide counter) */
+  --color-overlay: rgba(15, 15, 15, 0.78);
+  --color-overlay-border: rgba(255, 255, 255, 0.25);
+  --color-indicator: rgba(255, 255, 255, 0.4);
+  --color-indicator-active: #ffffff;
+  --color-banner-bg: #f5c542;
+  --color-banner-text: #0f0f0f;
+
+  /* Admin wireframe previews */
+  --color-wireframe-bg: #101010;
+  --color-wireframe: #222222;
+  --color-wireframe-border: #303030;
+  --color-wireframe-text: #b5b5b5;
+
+  /* Type */
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --weight-display: 700;
+  --tracking-display: -0.02em;
+
+  /* Shape */
+  --radius-card: 10px;
+  --radius-panel: 12px;              /* admin panels, hero portrait */
+  --radius-modal: 14px;
+  --radius-media: 6px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-section: 5rem;
+  --space-hero-top: 6rem;
+
+  /* Motion */
+  --transition-fast: 0.2s ease;
+  --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-slide: 0.28s;
+}

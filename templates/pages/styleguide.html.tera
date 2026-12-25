@@ -1,0 +1,82 @@
+{% extends "layouts/base.html.tera" %}
+{% import "macros/image.html.tera" as img %}
+{#
+  /admin/styleguide — every component in the active (or ?theme=) theme with
+  sample data from seed/styleguide.json. Driven by the section registry, so
+  a new section type shows up automatically. Doc: context/pages/styleguide.md
+#}
+{% block styles %}
+  <link rel="stylesheet" href="/static/shared/components/pill-slider.css" />
+  <link rel="stylesheet" href="/static/pages/home/home.css" />
+  {%- for ty in section_types %}
+  <link rel="stylesheet" href="/static/sections/{{ ty }}/style.css" />
+  {%- endfor %}
+  <link rel="stylesheet" href="/static/pages/styleguide/styleguide.css" />
+{% endblock styles %}
+
+{% block banner %}
+  <div class="styleguide-bar">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+      <strong>Styleguide</strong>
+      <form method="get" action="/admin/styleguide" class="d-flex align-items-center gap-2">
+        <label for="sgTheme" class="small">Theme</label>
+        <select id="sgTheme" name="theme" class="form-select form-select-sm" data-autosubmit>
+          {%- for th in themes %}
+          <option value="{{ th.id }}"{% if th.id == theme.id %} selected{% endif %}>{{ th.name }}</option>
+          {%- endfor %}
+        </select>
+        <noscript><button class="btn btn-sm btn-ghost">Apply</button></noscript>
+        <a href="/admin" class="btn btn-sm btn-ghost rounded-pill px-3">Back to admin</a>
+      </form>
+    </div>
+  </div>
+{% endblock banner %}
+
+{% block body %}
+  {% include "partials/nav.html.tera" %}
+  <main id="main">
+    <div class="container sg-block">
+      <h2 class="sg-heading">Colour tokens</h2>
+      <div class="sg-swatches">
+        {%- for tok in ["bg", "surface", "surface-alt", "surface-raised", "input", "border", "border-strong", "text", "text-soft", "text-muted", "accent", "accent-contrast", "danger", "success"] %}
+        <div class="sg-swatch"><span class="sg-chip" style="background: var(--color-{{ tok }})"></span><code>--color-{{ tok }}</code></div>
+        {%- endfor %}
+      </div>
+      <h2 class="sg-heading">Buttons &amp; type</h2>
+      <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <a href="#" class="btn btn-accent rounded-pill px-4 py-2 fw-medium">Primary</a>
+        <a href="#" class="btn btn-ghost rounded-pill px-4 py-2 fw-medium">Secondary</a>
+        <button type="button" class="btn btn-danger-ghost rounded-pill px-3 btn-sm">Danger</button>
+        <span class="work-link">Link style →</span>
+      </div>
+      <div class="eyebrow">Eyebrow text</div>
+      <div class="section-label">Section label</div>
+      <div class="section-title">Section title</div>
+      <p class="section-lead">Section lead — muted body copy.</p>
+      <h2 class="sg-heading">Pill slider</h2>
+      <div class="pill-group" data-pill-group data-filter-grid="sgNone">
+        <div class="pill-group-slider" aria-hidden="true"></div>
+        <button type="button" class="btn btn-sm rounded-pill px-3 pill-group-item filter-btn active" data-category="all">One</button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 pill-group-item filter-btn" data-category="b">Two (longer)</button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 pill-group-item filter-btn" data-category="c">Three</button>
+      </div>
+    </div>
+
+    <div class="sg-label container">Hero</div>
+    {% include "partials/hero.html.tera" %}
+
+    {%- for html in sections_html %}
+    <div class="sg-label container">Section type: {{ all_section_types[loop.index0].label | default(value="") }}</div>
+    {{ html | safe }}
+    {%- endfor %}
+
+    <div class="sg-label container">Contact</div>
+    {% include "partials/contact.html.tera" %}
+  </main>
+  {% include "partials/footer.html.tera" %}
+  {% include "partials/work-modal.html.tera" %}
+{% endblock body %}
+
+{% block scripts %}
+  <script type="module" src="/static/pages/styleguide/styleguide.js"></script>
+{% endblock scripts %}

@@ -1,0 +1,43 @@
+/* /work/<slug> detail page. Shares card / carousel styles with
+   static/sections/works/style.css. Tokens only. */
+
+.work-detail {
+  padding: calc(var(--space-section) * 0.8) 0 var(--space-section);
+}
+
+.work-detail h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+}
+
+.work-detail .modal-carousel .carousel-item {
+  height: min(70vh, 640px);
+}
+
+.work-detail .modal-cover {
+  max-height: min(70vh, 640px);
+}
+
+.work-pager a {
+  display: block;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition: border-color var(--transition-fast);
+}
+
+.work-pager a:hover,
+.work-pager a:focus-visible {
+  border-color: var(--color-border-strong);
+}
+
+.work-pager-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}

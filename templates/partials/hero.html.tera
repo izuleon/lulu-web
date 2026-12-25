@@ -1,0 +1,28 @@
+{# Uses the `img` macro namespace: the including page must import macros/image.html.tera. #}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-12 {% if hero.image %}col-lg-7{% else %}col-lg-12{% endif %}">
+        <div class="eyebrow">{{ hero.eyebrow }}</div>
+        <h1>{{ hero.title_line1 }}<br />{{ hero.title_line2 }}</h1>
+        <div class="hero-tagline">{{ hero.tagline }}</div>
+        <p class="hero-desc mb-4">{{ hero.description }}</p>
+        <div class="d-flex flex-wrap gap-3">
+          {%- if hero.primary_cta_text %}
+          <a href="{{ hero.primary_cta_link }}" class="btn btn-accent rounded-pill px-4 py-2 fw-medium">{{ hero.primary_cta_text }}</a>
+          {%- endif %}
+          {%- if hero.secondary_cta_text %}
+          <a href="{{ hero.secondary_cta_link }}" class="btn btn-ghost rounded-pill px-4 py-2 fw-medium">{{ hero.secondary_cta_text }}</a>
+          {%- endif %}
+        </div>
+      </div>
+      {%- if hero.image %}
+      <div class="col-12 col-lg-5">
+        <div class="hero-portrait-wrap ms-lg-auto">
+          {{ img::responsive_image(img=hero_image, alt=brand.name ~ " — " ~ hero.tagline, class="hero-portrait", sizes="(min-width: 992px) 40vw, 100vw", priority=true) }}
+        </div>
+      </div>
+      {%- endif %}
+    </div>
+  </div>
+</section>

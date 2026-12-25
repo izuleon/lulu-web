@@ -1,0 +1,57 @@
+/* /admin/styleguide only. Tokens only. */
+.styleguide-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.styleguide-bar .form-select {
+  width: auto;
+  background-color: var(--color-input);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.sg-block {
+  padding: 3rem 0 1rem;
+}
+
+.sg-heading {
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 2rem 0 1rem;
+}
+
+.sg-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding-top: 2rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+.sg-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.75rem;
+}
+
+.sg-swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+}
+
+.sg-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-media);
+  border: 1px solid var(--color-border-strong);
+  flex: none;
+}

@@ -1,0 +1,220 @@
+/*
+ * Shared base styles for every page (public and admin).
+ * Uses design tokens only (static/themes/<theme>/tokens.css); never put a raw
+ * colour or font name here — `just lint-css` fails if you do.
+ */
+
+/* ---- Tokens → Bootstrap (one place, so Bootstrap components follow the theme) */
+:root,
+[data-bs-theme] {
+  --bs-body-bg: var(--color-bg);
+  --bs-body-color: var(--color-text);
+  --bs-body-font-family: var(--font-body);
+  --bs-border-color: var(--color-border);
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-tertiary-bg: var(--color-surface);
+  --bs-emphasis-color: var(--color-text);
+  --bs-heading-color: var(--color-text);
+  --bs-link-color: var(--color-text);
+  --bs-link-hover-color: var(--color-text);
+  --bs-link-color-rgb: inherit;
+  --bs-modal-bg: var(--color-surface-raised);
+  --bs-danger: var(--color-danger);
+  --bs-success: var(--color-success);
+}
+
+.text-secondary {
+  color: var(--color-text-muted) !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* <picture> from the responsive_image macro must not change layout. */
+picture.rimg {
+  display: contents;
+}
+
+.text-soft {
+  color: var(--color-text-soft);
+}
+
+/* ---- Buttons (theme-aware replacements for btn-light / btn-outline-secondary) */
+.btn-accent {
+  --bs-btn-color: var(--color-accent-contrast);
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-color: var(--color-accent-contrast);
+  --bs-btn-hover-bg: var(--color-text-soft);
+  --bs-btn-hover-border-color: var(--color-text-soft);
+  --bs-btn-active-color: var(--color-accent-contrast);
+  --bs-btn-active-bg: var(--color-text-soft);
+  --bs-btn-active-border-color: var(--color-text-soft);
+  --bs-btn-disabled-color: var(--color-accent-contrast);
+  --bs-btn-disabled-bg: var(--color-accent);
+  --bs-btn-disabled-border-color: var(--color-accent);
+}
+
+.btn-ghost {
+  --bs-btn-color: var(--color-text);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--color-border-strong);
+  --bs-btn-hover-color: var(--color-text);
+  --bs-btn-hover-bg: var(--color-surface);
+  --bs-btn-hover-border-color: var(--color-border-focus);
+  --bs-btn-active-color: var(--color-text);
+  --bs-btn-active-bg: var(--color-surface);
+  --bs-btn-active-border-color: var(--color-border-focus);
+  --bs-btn-disabled-color: var(--color-text-muted);
+  --bs-btn-disabled-border-color: var(--color-border);
+}
+
+.btn-danger-ghost {
+  --bs-btn-color: var(--color-danger);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--color-danger);
+  --bs-btn-hover-color: var(--color-accent-contrast);
+  --bs-btn-hover-bg: var(--color-danger);
+  --bs-btn-hover-border-color: var(--color-danger);
+}
+
+.btn:focus-visible,
+a:focus-visible,
+.work-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---- Header / nav */
+.site-header {
+  background: var(--color-header-bg);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  color: var(--color-text);
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.site-header .nav-link {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.site-header .nav-link:hover,
+.site-header .nav-link:focus-visible {
+  color: var(--color-text);
+}
+
+/* ---- Sections and shared typography */
+section {
+  padding: var(--space-section) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.section-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.2;
+  max-width: 820px;
+  margin-bottom: 1.5rem;
+}
+
+.section-lead {
+  max-width: 680px;
+  color: var(--color-text-muted);
+}
+
+.hoopoe-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+}
+
+.card-num {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.1em;
+}
+
+/* ---- Footer */
+.site-footer {
+  color: var(--color-text-muted);
+}
+
+.footer-cms-link {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.45;
+}
+
+.footer-cms-link:hover,
+.footer-cms-link:focus-visible {
+  opacity: 0.9;
+}
+
+/* ---- Preview banner (theme / revision previews) */
+.preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  background: var(--color-banner-bg);
+  color: var(--color-banner-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+  padding: 0.45rem 1rem;
+}
+
+.visually-hidden-focusable:focus {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  padding: 0.5rem 1rem;
+  z-index: 2000;
+}

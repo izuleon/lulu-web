@@ -1,0 +1,13 @@
+{# "Text Block": eyebrow, heading, lead, paragraphs. #}
+<section id="{{ sec.id }}" class="section-text">
+  <div class="container">
+    <div class="section-label">{{ sec.label }}</div>
+    <h2 class="section-title">{{ sec.title }}</h2>
+    {%- if sec.lead %}
+    <p class="section-lead">{{ sec.lead }}</p>
+    {%- endif %}
+    {%- for p in sec.paragraphs %}
+    <p class="section-lead mb-3">{{ p }}</p>
+    {%- endfor %}
+  </div>
+</section>

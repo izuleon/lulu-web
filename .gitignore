@@ -3,14 +3,43 @@
 **/*.rs.bk
 *.pdb
 
-# Database
+# Legacy SQLite (kept only for the one-time cutover / export-sqlite)
 *.db
 *.db-shm
 *.db-wal
 *.sqlite
 *.sqlite3
 
-# Local / Antigravity
-.gemini/
-context/
+# Secrets / machine-local config — never commit
+.env
 vps.config.yaml
+
+# Runtime output
+/logs/
+/backups/
+/test-results/
+
+# Uploads: the original Canva files already tracked in git stay tracked
+# (removing them would delete them on the VPS at the next `git pull`).
+# Everything uploaded through the admin from now on is runtime data that
+# lives only on the server and in backups (see context/backup-and-restore.md).
+/uploads/*
+!/uploads/.gitkeep
+/uploads/originals/
+/uploads/variants/
+
+# Playwright
+/e2e/node_modules/
+/e2e/test-results/
+/e2e/playwright-report/
+/e2e/screenshots-after/
+
+# Editors / local tools
+.gemini/
+.idea/
+.vscode/
+
+# CI config is kept locally only until a CI service is set up
+/.github/
+# Extra per-target VPS configs (e.g. vps.proper.yaml)
+vps.*.yaml

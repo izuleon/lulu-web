@@ -1,0 +1,30 @@
+{# "Story & Highlights": paragraphs + optional numbered process cards.
+   Fields: label, title, paragraphs[], process_label, process_title, process[] #}
+<section id="{{ sec.id }}" class="section-about">
+  <div class="container">
+    <div class="section-label">{{ sec.label }}</div>
+    <h2 class="section-title">{{ sec.title }}</h2>
+    {%- for p in sec.paragraphs %}
+    <p class="section-lead mb-3">{{ p }}</p>
+    {%- endfor %}
+    {%- if sec.process | length > 0 %}
+    <div class="mt-5 mb-3">
+      <div class="section-label mb-1">{{ sec.process_label }}</div>
+      <h3 class="h4">{{ sec.process_title }}</h3>
+    </div>
+    <div class="row g-3">
+      {%- for step in sec.process %}
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card hoopoe-card h-100 p-3">
+          <div class="card-body p-2">
+            <div class="card-num mb-2">{{ step.num }}</div>
+            <h3 class="h5 mb-2">{{ step.title }}</h3>
+            <p class="small text-secondary mb-0">{{ step.description }}</p>
+          </div>
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+</section>

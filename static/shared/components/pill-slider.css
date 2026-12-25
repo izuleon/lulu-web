@@ -1,0 +1,59 @@
+/*
+ * Pill group with an animated sliding indicator.
+ * Used by the admin tabs and the portfolio filters.
+ * Markup: .pill-group > .pill-group-slider + .pill-group-item*
+ */
+.pill-group {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.pill-group-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transition:
+    transform var(--duration-slide) var(--ease-slide),
+    width var(--duration-slide) var(--ease-slide),
+    height var(--duration-slide) var(--ease-slide);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pill-group-item {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.pill-group-item:hover {
+  color: var(--color-text);
+}
+
+.pill-group-item.active,
+.pill-group-item.active:hover {
+  background: transparent;
+  color: var(--color-accent-contrast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-group-slider {
+    transition: none;
+  }
+}

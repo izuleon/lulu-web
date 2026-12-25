@@ -1,0 +1,45 @@
+{# Detail modal for "works" sections. Filled by static/sections/works/modal.js
+   from the JSON blob each works section embeds. #}
+<div class="modal fade work-modal" id="workModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true"
+     data-i18n-previous="{{ t(key='a11y.previous') }}" data-i18n-next="{{ t(key='a11y.next') }}" data-i18n-slide="{{ t(key='a11y.slide') }}" data-i18n-empty="{{ t(key='work.empty') }}">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <div class="work-tag mb-1" id="modalTag"></div>
+          <h3 class="modal-title h4" id="modalTitle"></h3>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ t(key='a11y.close') }}"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modalMedia" class="mb-3" hidden></div>
+        <div class="modal-meta d-flex flex-wrap gap-4 py-3 mb-3">
+          <div>
+            <span class="modal-meta-label d-block">{{ t(key="work.client") }}</span>
+            <span id="modalClient">{{ t(key="work.empty") }}</span>
+          </div>
+          <div>
+            <span class="modal-meta-label d-block">{{ t(key="work.year") }}</span>
+            <span id="modalYear">{{ t(key="work.empty") }}</span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <h4 class="modal-section-label mb-1">{{ t(key="work.overview") }}</h4>
+          <p class="text-soft mb-0" id="modalDetails"></p>
+        </div>
+        <div class="mb-3" id="modalApproachWrap">
+          <h4 class="modal-section-label mb-1">{{ t(key="work.approach") }}</h4>
+          <p class="text-soft mb-0" id="modalApproach"></p>
+        </div>
+        <div class="mb-3" id="modalDeliverablesWrap">
+          <h4 class="modal-section-label mb-1">{{ t(key="work.deliverables") }}</h4>
+          <p class="text-soft mb-0" id="modalDeliverables"></p>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0 gap-2">
+        <a href="#" class="btn btn-ghost rounded-pill px-4" id="modalFullPage">{{ t(key="work.open_full_page") }}</a>
+        <a href="#contact" class="btn btn-accent rounded-pill px-4" data-modal-goto="#contact">{{ t(key="work.inquire") }}</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+{% extends "layouts/base.html.tera" %}
+{# 404 / 500 and other HTML errors. Doc: context/pages/error.md #}
+{% block styles %}
+  <link rel="stylesheet" href="/static/pages/error/error.css" />
+{% endblock styles %}
+{% block body %}
+  {% include "partials/nav.html.tera" %}
+  <main id="main" class="error-page">
+    <div class="container py-5">
+      <div class="error-code">{{ status }}</div>
+      <h1 class="h3 mt-3">{% if status == 404 %}{{ t(key="error.not_found_title") }}{% else %}{{ reason }}{% endif %}</h1>
+      <p class="section-lead">{{ message }}</p>
+      <a href="/" class="btn btn-accent rounded-pill px-4 mt-3">{{ t(key="error.home") }}</a>
+      <p class="error-ref mt-4">{{ t(key="error.ref") }}: {{ request_id }}</p>
+    </div>
+  </main>
+{% endblock body %}

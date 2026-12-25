@@ -1,0 +1,23 @@
+{# "Card Grid": numbered cards. Fields: label, title, lead, services[] #}
+<section id="{{ sec.id }}" class="section-services">
+  <div class="container">
+    <div class="section-label">{{ sec.label }}</div>
+    <h2 class="section-title">{{ sec.title }}</h2>
+    {%- if sec.lead %}
+    <p class="section-lead">{{ sec.lead }}</p>
+    {%- endif %}
+    <div class="row g-3 mt-3">
+      {%- for s in sec.services %}
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card hoopoe-card h-100 p-3">
+          <div class="card-body p-2">
+            <div class="card-num mb-2">{{ s.num }}</div>
+            <h3 class="h5 mb-2">{{ s.title }}</h3>
+            <p class="small text-secondary mb-0">{{ s.description }}</p>
+          </div>
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
