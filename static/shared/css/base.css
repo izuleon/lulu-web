@@ -187,18 +187,6 @@ section {
   color: var(--color-text-muted);
 }
 
-.footer-cms-link {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.45;
-}
-
-.footer-cms-link:hover,
-.footer-cms-link:focus-visible {
-  opacity: 0.9;
-}
-
 /* ---- Preview banner (theme / revision previews) */
 .preview-banner {
   position: sticky;

@@ -20,9 +20,6 @@ phone = "Phone / WhatsApp"
 email = "Email"
 instagram = "Instagram"
 
-[footer]
-manage_content = "Manage Content"
-
 [work]
 all_projects = "All Projects"
 view_details = "View Details →"

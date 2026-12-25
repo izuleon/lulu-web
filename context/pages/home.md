@@ -21,7 +21,7 @@ admin order, then contact.
 │ hero: eyebrow, title (2 lines), tagline, description, 2 CTAs │ portrait 4:5 │
 │ section 1 … section N   (about / works / services / text partials)        │
 │ contact: label, title, lead, CTA, location · phone · email · Instagram     │
-└ footer: footer text · "Manage Content" → /admin                            ┘
+└ footer: footer text                                                           ┘
   + hidden #workModal (filled by JS)
 ```
 
