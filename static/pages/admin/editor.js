@@ -39,7 +39,7 @@ export function renderTabs() {
   el('addSectionBtn').disabled = secs.length >= MAX_SECTIONS;
   // Only the buttons container is re-rendered; the slider stays mounted.
   el('adminTabButtons').innerHTML = tabItems()
-    .map((t) => html`<button type="button" class="nav-link pill-group-item ${state.activeTab === t.key ? 'active' : ''}" role="tab" aria-selected="${state.activeTab === t.key ? 'true' : 'false'}" data-action="select-tab" data-tab="${t.key}">${t.label}</button>`)
+    .map((t) => html`<button type="button" class="btn btn-sm rounded-pill px-3 pill-group-item ${state.activeTab === t.key ? 'active' : ''}" role="tab" aria-selected="${state.activeTab === t.key ? 'true' : 'false'}" data-action="select-tab" data-tab="${t.key}">${t.label}</button>`)
     .join('');
   if (!pills) pills = createPillSlider(el('adminTabs'));
   requestAnimationFrame(() => pills.refresh());

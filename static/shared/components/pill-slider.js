@@ -28,7 +28,11 @@ export function createPillSlider(group, { itemSelector = '.pill-group-item' } = 
     const b = btn.getBoundingClientRect();
     slider.style.width = `${b.width}px`;
     slider.style.height = `${b.height}px`;
-    slider.style.transform = `translate(${b.left - g.left}px, ${b.top - g.top}px)`;
+    // The slider is positioned inside the group's padding box, so subtract
+    // the group's border (clientLeft/Top) from the bounding-box offset.
+    const x = b.left - g.left - group.clientLeft;
+    const y = b.top - g.top - group.clientTop;
+    slider.style.transform = `translate(${x}px, ${y}px)`;
   }
 
   function refresh() {

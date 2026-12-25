@@ -17,6 +17,28 @@ test('wrong password shows an error', async ({ page }) => {
   await expect(page.locator('#appView')).toBeHidden();
 });
 
+test('every editor tab renders cleanly with padded pill tabs', async ({ page }) => {
+  await login(page);
+  const tabs = page.locator('#adminTabButtons [data-tab]');
+  const count = await tabs.count();
+  for (let i = 0; i < count; i += 1) {
+    await tabs.nth(i).click();
+    await expect(tabs.nth(i)).toHaveClass(/active/);
+    await page.waitForTimeout(150);
+    const text = await page.locator('#editorArea').innerText();
+    expect(text, `tab ${i}`).not.toContain('[object Object]');
+    expect(text, `tab ${i}`).not.toContain('undefined');
+  }
+  const pad = await tabs.first().evaluate((b) => parseFloat(getComputedStyle(b).paddingLeft));
+  expect(pad).toBeGreaterThan(4);
+  // The slider sits exactly under the active tab (after its slide animation).
+  await page.waitForTimeout(500);
+  const slider = await page.locator('#adminTabs .pill-group-slider').boundingBox();
+  const active = await page.locator('#adminTabButtons .active').boundingBox();
+  expect(Math.abs(slider.x - active.x)).toBeLessThan(2);
+  expect(Math.abs(slider.width - active.width)).toBeLessThan(2);
+});
+
 test('edit, save and see it on the public site', async ({ page, context }) => {
   await login(page);
   const name = `Studio ${Date.now()}`;

@@ -20,7 +20,10 @@ export const escapeAttr = escapeHtml;
 export function html(strings, ...values) {
   return strings.reduce((out, s, i) => {
     const v = i < values.length ? values[i] : '';
-    const safe = v && v.__raw ? v.__raw : escapeHtml(v);
+    // Check for the marker, not its truthiness: raw('') must stay empty
+    // instead of falling through and printing "[object Object]".
+    const isRaw = v !== null && typeof v === 'object' && '__raw' in v;
+    const safe = isRaw ? v.__raw : escapeHtml(v);
     return out + s + safe;
   }, '');
 }
