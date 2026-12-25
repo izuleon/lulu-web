@@ -153,13 +153,16 @@ rows, and variant files that no live row lists (for example, old widths).
 Files still referenced by a revision are kept, so restoring old content never
 breaks images.
 
-`--delete` only removes files under `uploads/originals/` and
-`uploads/variants/` plus orphaned `uploads` rows. Unreferenced files directly
-in `uploads/` (pre-rebuild uploads, including the Canva files tracked in git)
-are listed as "unused legacy file" and **never deleted automatically**:
-deleting a tracked file on the server would leave the checkout dirty and
-fight the next `git pull`. Delete those by hand (and with `git rm` in the
-repo) if you really want them gone.
+`--delete` removes files under `uploads/originals/` and `uploads/variants/`
+plus orphaned `uploads` rows. Unreferenced files directly in `uploads/`
+(pre-rebuild uploads, e.g. the original Canva port) are only listed as
+"unused legacy file" unless you add `--include-legacy`.
+
+**On the server, use the script:** `.\scripts\cleanup-images.ps1` (or
+`just cleanup-images` / `cargo xtask cleanup-images [--yes]`). It lists
+everything that would go (including legacy files), asks for `yes`, then
+runs `images orphans --include-legacy --delete` remotely. Take a backup
+first (`.\scripts\backup.ps1`) if you might want the files back.
 
 ### Changing widths or quality
 
@@ -181,10 +184,11 @@ instead.
 
 ## Uploads and git
 
-- The Canva images that were already tracked (`uploads/*.png` / `.jpg` from
-  the original port) **stay tracked**. Removing them from git would delete
-  them on the VPS at the next `git pull`.
-- Everything else under `uploads/` is ignored (`.gitignore`: `/uploads/*`,
+- **Nothing under `uploads/` is in git** (the original Canva files were
+  untracked on 2026-12-25). `cargo xtask deploy` hard-link-snapshots
+  `uploads/` before `git merge` and restores anything the merge removed, so
+  untracking commits never delete live images.
+- Everything under `uploads/` is ignored (`.gitignore`: `/uploads/*`,
   `uploads/originals/`, `uploads/variants/`; only `.gitkeep` is kept).
   That includes admin uploads, the old app's UUID-named uploads and all
   variants. They live **only on the server and in backups**. See

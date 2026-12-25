@@ -9,6 +9,7 @@
 //! cargo xtask rollback              previous binary back, restart, health-check
 //! cargo xtask errors [--lines N]    tail of the newest local error log
 //! cargo xtask errors-remote [-n N]  same, on the VPS
+//! cargo xtask cleanup-images [--yes] delete images no content/revision uses (server)
 //! cargo xtask icons                 PNG icons from the favicon geometry
 //! (any remote command)  --config F  use F instead of vps.config.yaml
 //! ```
@@ -59,6 +60,7 @@ fn run() -> Result<()> {
         "errors" => errors_local(lines_arg(rest)?),
         "errors-remote" => errors_remote(lines_arg(rest)?),
         "icons" => icons(),
+        "cleanup-images" => cleanup_images(rest.iter().any(|a| a == "--yes")),
         _ => {
             println!(
                 "{}",
@@ -506,9 +508,38 @@ fn systemctl(v: &Vps, action: &str) -> String {
     )
 }
 
+/// Refuses to deploy when the local branch has commits that are not on
+/// GitHub yet: the server builds what is on `origin`, so "deploy" would
+/// silently ship an older version.
+fn ensure_pushed(branch: &str) -> Result<()> {
+    let git = |args: &[&str]| -> Option<String> {
+        let out = Command::new("git").args(args).output().ok()?;
+        out.status
+            .success()
+            .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+    };
+    let Some(local) = git(&["rev-parse", "--verify", "--quiet", branch]) else {
+        return Ok(()); // no local branch of that name: nothing to compare
+    };
+    println!("→ checking that local {branch} is pushed");
+    git(&["fetch", "--quiet", "origin", branch]).context("git fetch origin failed")?;
+    let remote =
+        git(&["rev-parse", &format!("origin/{branch}")]).context("origin has no such branch")?;
+    if local != remote {
+        let ahead = git(&["rev-list", "--count", &format!("origin/{branch}..{branch}")])
+            .unwrap_or_default();
+        if ahead != "0" {
+            bail!("local {branch} has {ahead} unpushed commit(s); run `git push origin {branch}` first");
+        }
+        println!("  note: local {branch} is behind origin; deploying origin/{branch}");
+    }
+    Ok(())
+}
+
 fn deploy(branch: Option<String>) -> Result<()> {
     let v = vps()?;
     let branch = branch.unwrap_or_else(|| v.branch.clone());
+    ensure_pushed(&branch)?;
     let script = format!(
         r#"set -euo pipefail
 if [ -f "$HOME/.cargo/env" ]; then . "$HOME/.cargo/env"; fi
@@ -516,7 +547,14 @@ cd {dir}
 echo "→ fetching {branch}"
 git fetch --quiet origin {branch}
 git checkout --quiet {branch}
+# uploads/ is runtime data, not git content. Snapshot it (hard links, no
+# extra disk) so a commit that stops tracking files there can never delete
+# live images during the merge.
+rm -rf .uploads-keep
+cp -al uploads .uploads-keep
 git merge --ff-only --quiet origin/{branch}
+cp -anl .uploads-keep/. uploads/
+rm -rf .uploads-keep
 echo "  now at $(git log -1 --format='%h %s')"
 
 BIN=target/release/hoopoe-cms
@@ -576,6 +614,48 @@ echo "→ restarting on the previous binary (DB schema is left as is; migrations
     );
     v.run_script(&script)?;
     println!("✓ rolled back. The source checkout on the server is unchanged; fix forward and deploy again.");
+    Ok(())
+}
+
+/// Lists unused images on the server, asks, then deletes them (files and
+/// DB rows). "Unused" = not referenced by the live content **or any saved
+/// revision**, so History restores keep working.
+fn cleanup_images(yes: bool) -> Result<()> {
+    let v = vps()?;
+    let dir = sh_quote(&v.remote_dir);
+    let list = v.output(&format!(
+        "cd {dir} && ./target/release/hoopoe-cms images orphans --include-legacy"
+    ))?;
+    let items: Vec<&str> = list.lines().filter(|l| l.starts_with("orphan")).collect();
+    if items.is_empty() {
+        println!("✓ no unused images on the server");
+        return Ok(());
+    }
+    for l in &items {
+        println!("  {l}");
+    }
+    let files = items
+        .iter()
+        .filter(|l| l.starts_with("orphan file"))
+        .count();
+    println!(
+        "{files} unused file(s) and {} DB row(s).",
+        items.len() - files
+    );
+    if !yes {
+        println!("Tip: `cargo xtask backup` first if you might want them back.");
+        print!("Delete them on the server? Type `yes`: ");
+        std::io::stdout().flush()?;
+        let mut answer = String::new();
+        std::io::stdin().read_line(&mut answer)?;
+        if answer.trim() != "yes" {
+            bail!("aborted, nothing deleted");
+        }
+    }
+    let out = v.output(&format!(
+        "cd {dir} && ./target/release/hoopoe-cms images orphans --include-legacy --delete | tail -1"
+    ))?;
+    println!("✓ {out}");
     Ok(())
 }
 

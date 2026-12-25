@@ -34,6 +34,15 @@ In the examples below, `/root/lulu-website` stands for `remote_dir` and
 
 `target/` stays between deploys, so dependency builds are reused. Never edit
 tracked files on the server. `git merge --ff-only` will refuse to run if you do.
+`uploads/` is not in git; deploy snapshots it around the merge anyway.
+
+### The three everyday scripts (Windows PowerShell, from the repo root)
+
+| Script | What it does |
+|---|---|
+| `.\scripts\deploy.ps1` | Deploys the latest **pushed** `master` (refuses if local `master` has unpushed commits). Same as `just deploy`. |
+| `.\scripts\backup.ps1 [-Keep N]` | Production DB (`pg_dump`) + uploads + logs → `.\backups\<timestamp>\`. See [backup-and-restore.md](backup-and-restore.md). |
+| `.\scripts\cleanup-images.ps1 [-Yes]` | Lists images on the server that no content or revision uses, asks, deletes them. See [images.md](images.md#images-orphans---delete). |
 
 ## One-time server setup
 

@@ -101,6 +101,10 @@ pub enum ImagesCmd {
         /// Delete them.
         #[arg(long)]
         delete: bool,
+        /// Also delete unreferenced files directly in UPLOADS_DIR
+        /// (pre-rebuild uploads). Safe now that uploads are not in git.
+        #[arg(long)]
+        include_legacy: bool,
     },
 }
 
@@ -320,10 +324,17 @@ fn images(cfg: AppConfig, cmd: ImagesCmd) -> anyhow::Result<()> {
                 bail!("{} file(s) could not be processed", report.failed.len());
             }
         }
-        ImagesCmd::Orphans { delete } => {
-            let report = uploads::find_orphans(&mut conn, &settings.uploads_dir)?;
+        ImagesCmd::Orphans {
+            delete,
+            include_legacy,
+        } => {
+            let mut report = uploads::find_orphans(&mut conn, &settings.uploads_dir)?;
+            if include_legacy {
+                let legacy = std::mem::take(&mut report.legacy_files);
+                report.files.extend(legacy);
+            }
             for f in &report.legacy_files {
-                println!("unused legacy file (kept, delete by hand): {f}");
+                println!("unused legacy file (kept; add --include-legacy to delete): {f}");
             }
             if report.files.is_empty() && report.rows.is_empty() {
                 println!("No orphans.");

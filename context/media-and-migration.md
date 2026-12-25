@@ -16,8 +16,8 @@ This is history plus a few rules that still apply. For how images work today
 
 All 16 images that were active on Canva were downloaded from Canva's
 `_assets/media/` into `uploads/`, so the site has no Canva dependency. These
-files are **tracked in git** and stay tracked (see
-[images.md](./images.md#uploads-and-git)). This is the placement map from the
+files were tracked in git until 2026-12-25; now all uploads live only on
+the server and in backups (see [images.md](./images.md#uploads-and-git)). This is the placement map from the
 port:
 
 | Placement | Card / Main Image | Modal Detail Image |
@@ -47,7 +47,7 @@ uploads are UUID-named top-level files (`/uploads/<uuid>.png|jpeg`).
 `seed/site_content.json`, exported from the live SQLite database, references
 **only** such UUID files. The named Canva files above are kept in git, but the
 current content no longer references them. That means `images orphans` lists
-them as unused legacy files (never auto-deleted, see [images.md](./images.md#images-orphans---delete)), and a fresh clone
+them as unused legacy files (deleted only with `--include-legacy` / the cleanup script, see [images.md](./images.md#images-orphans---delete)), and a fresh clone
 needs `just backup` and `just restore` to show the real images.
 
 Current works and their slugs (generated from the titles):

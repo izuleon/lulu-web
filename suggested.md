@@ -113,13 +113,13 @@ smaller judgement calls.
 | `CARGO_BUILD_JOBS=1` is set automatically when the VPS has about 1 GB RAM or less | Avoids out-of-memory kills during the build (also add swap; see the deployment doc). | — |
 | Backup streams **`pg_dump -Fc` and `tar czf` over ssh**, with no rsync. It reads `DATABASE_URL` from the server's `.env`. | Works from Windows with only OpenSSH and the built-in `tar`. | — |
 | Restore uses a local `pg_restore` if available, **otherwise `docker compose exec db pg_restore`**. It asks for confirmation (`--yes` skips this) and refuses when `APP_ENV=production`. | Windows machines rarely have Postgres client tools installed. | — |
-| **Uploads and git:** the Canva files already tracked **stay tracked**. Everything new under `uploads/` is ignored, as are `originals/` and `variants/`. | The todo says "uploads out of git". But `git rm --cached` would make the next `git pull` on the VPS **delete** those files from the live site. Ignoring new files is the safe version of that decision. | To fully untrack: take a backup, `git rm -r --cached uploads`, deploy, then restore uploads from the backup on the server. |
+| **Uploads are fully out of git** (done 2026-12-25 together with the cleanup script). `cargo xtask deploy` hard-link-snapshots `uploads/` around `git merge`, so the untracking commit (or any future one) can't delete live images. | Matches the todo decision; needed so unused legacy images can be cleaned up on the server without dirtying the checkout. | — |
 
 ## Late fixes from the doc review
 
 | Decision | Why | To change |
 |---|---|---|
-| `images orphans --delete` **never deletes files directly in `uploads/`**. They're listed as "unused legacy file" instead. | The seed (exported from your live DB) references only UUID re-uploads, so every tracked Canva file looks orphaned. Deleting them on the server would dirty the git checkout. | `services/uploads.rs` `find_orphans`. |
+| `images orphans --delete` deletes files directly in `uploads/` **only with `--include-legacy`**. The cleanup script passes it after showing the list and asking. | Legacy files are the old app's uploads; deleting them should be a deliberate step. | `scripts/cleanup-images.ps1`. |
 | "Has content" means **a `hero` row exists**, not a `site_settings` row | Choosing a theme on an empty DB created `site_settings`, after which `seed` skipped and the site rendered empty. Fixed, with a regression test in `tests/repo.rs`. | — |
 | `docker/diesel-cli/Dockerfile` added. `just migration-new` and the new `just schema` build it automatically. | The image only existed on this machine. | — |
 | `just db-reset` recipe added, and `just backup` passes its arguments through (`just backup --keep 10`) | Matches the docs. | — |

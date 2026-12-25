@@ -19,10 +19,10 @@ vps.config.yaml
 /backups/
 /test-results/
 
-# Uploads: the original Canva files already tracked in git stay tracked
-# (removing them would delete them on the VPS at the next `git pull`).
-# Everything uploaded through the admin from now on is runtime data that
-# lives only on the server and in backups (see context/backup-and-restore.md).
+# Uploads are runtime data: they live only on the server and in backups
+# (`cargo xtask backup`, see context/backup-and-restore.md), never in git.
+# `cargo xtask deploy` snapshots uploads/ around `git merge` so no commit
+# can delete live images.
 /uploads/*
 !/uploads/.gitkeep
 /uploads/originals/

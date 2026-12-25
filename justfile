@@ -82,9 +82,13 @@ errors:
 errors-remote:
     cargo xtask errors-remote
 
-# Build on the VPS, migrate, restart, health-check (see context/deployment.md)
+# Deploy pushed master: build on the VPS, migrate, restart, health-check
 deploy:
-    cargo xtask deploy
+    cargo xtask deploy --branch master
+
+# Delete images on the VPS that no content or revision uses (asks first)
+cleanup-images:
+    cargo xtask cleanup-images
 
 # Put the previous binary back and restart
 rollback:
