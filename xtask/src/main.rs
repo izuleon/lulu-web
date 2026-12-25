@@ -537,7 +537,7 @@ echo "→ stop, migrate, start"
 {stop}
 if ! "$BIN" migrate; then
   echo "✗ migration failed — starting the PREVIOUS binary again" >&2
-  if [ -f "$BIN.prev" ]; then cp "$BIN.prev" "$BIN"; fi
+  if [ -f "$BIN.prev" ]; then cp "$BIN.prev" "$BIN.rollback" && mv -f "$BIN.rollback" "$BIN"; fi
   {start}
   exit 1
 fi
@@ -563,7 +563,9 @@ cd {dir}
 BIN=target/release/hoopoe-cms
 if [ ! -f "$BIN.prev" ]; then echo "✗ no previous binary ($BIN.prev) to roll back to" >&2; exit 1; fi
 cp "$BIN" "$BIN.failed" 2>/dev/null || true
-cp "$BIN.prev" "$BIN"
+# cp onto a running executable fails with "Text file busy"; copy aside and
+# rename (atomic, the running process keeps its old inode).
+cp "$BIN.prev" "$BIN.rollback" && mv -f "$BIN.rollback" "$BIN"
 echo "→ restarting on the previous binary (DB schema is left as is; migrations are backwards-compatible for one release)"
 {restart}
 {health}
