@@ -31,12 +31,15 @@ pub struct SiteContent {
 /// Brand shown in the navbar.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BrandContent {
-    /// e.g. `HOOPOE PICTURES`
+    /// e.g. `STUDIO NAME`
     #[serde(default)]
     pub name: String,
-    /// e.g. `BORN FROM STORIES`
+    /// e.g. `PORTFOLIO & CREATIVE STUDIO`
     #[serde(default)]
     pub sub: String,
+    /// Optional inline SVG markup served at `/favicon.svg`. Empty = default static icon.
+    #[serde(default)]
+    pub favicon_svg: String,
 }
 
 /// Static hero section at the top of the home page.
@@ -229,19 +232,21 @@ pub struct ContactContent {
 
 impl SiteContent {
     /// Minimal placeholder content, shown when the database has no content
-    /// yet (before `hoopoe-cms seed`). It is **never written** automatically.
+    /// yet (before `seed`). It is **never written** automatically.
     pub fn placeholder() -> Self {
         SiteContent {
             brand: BrandContent {
-                name: "HOOPOE PICTURES".into(),
-                sub: "BORN FROM STORIES".into(),
+                favicon_svg: String::new(),
+                name: "STUDIO NAME".into(),
+                sub: "PORTFOLIO & CREATIVE STUDIO".into(),
             },
             hero: HeroContent {
-                eyebrow: "Visual Storytelling & Portrait Studio — Jakarta, Indonesia".into(),
-                title_line1: "HOOPOE".into(),
-                title_line2: "PICTURES".into(),
-                tagline: "Visual Born From Stories".into(),
-                description: "Content has not been seeded yet. Run `hoopoe-cms seed`.".into(),
+                eyebrow: "Creative Direction & Visual Studio".into(),
+                title_line1: "STUDIO".into(),
+                title_line2: "NAME".into(),
+                tagline: "Crafted Visual Stories".into(),
+                description: "Content has not been seeded yet. Run `seed` to load initial content."
+                    .into(),
                 primary_cta_text: "Let’s Connect".into(),
                 primary_cta_link: "#contact".into(),
                 ..Default::default()
@@ -252,7 +257,7 @@ impl SiteContent {
                 title: "Let’s Connect".into(),
                 ..Default::default()
             },
-            footer: "© Hoopoe Pictures".into(),
+            footer: "© Studio Name".into(),
         }
     }
 

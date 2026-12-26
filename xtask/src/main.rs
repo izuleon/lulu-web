@@ -694,8 +694,9 @@ fn build_linux() -> Result<PathBuf> {
 BIN={bin}
 cargo build --release --locked --bin "$BIN"
 mkdir -p /app/target/linux
-cp "$CARGO_TARGET_DIR/release/$BIN" "/app/target/linux/$BIN"
-chmod +x "/app/target/linux/$BIN"
+cp "$CARGO_TARGET_DIR/release/$BIN" "/app/target/linux/$BIN.tmp"
+chmod +x "/app/target/linux/$BIN.tmp"
+mv -f "/app/target/linux/$BIN.tmp" "/app/target/linux/$BIN"
 "/app/target/linux/$BIN" --help >/dev/null
 echo "→ glibc versions required:"
 readelf -V "/app/target/linux/$BIN" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 5 || true
@@ -1128,9 +1129,9 @@ fn errors_remote(lines: usize) -> Result<()> {
 
 // ------------------------------------------------------------------- icons
 
-/// Rasterises `static/shared/img/favicon.svg` (a rounded square with an
-/// "H" made of three rectangles, 64×64 units) without an SVG renderer:
-/// draw at 4× and downscale for anti-aliasing.
+/// Rasterises `static/shared/img/favicon.svg` (a rounded square with a
+/// generic geometric frame-and-square mark, 64×64 units) without an SVG
+/// renderer: draw at 4× and downscale for anti-aliasing.
 fn icons() -> Result<()> {
     let bg = image::Rgba([0x0f, 0x0f, 0x0f, 0xff]);
     let fg = image::Rgba([0xf5, 0xf5, 0xf5, 0xff]);
@@ -1145,9 +1146,13 @@ fn icons() -> Result<()> {
         let radius = if padded { 0.0 } else { 12.0 * scale }; // iOS rounds corners itself
         let mut img = image::RgbaImage::new(ss, ss);
         let bars = [
-            (18.0, 14.0, 7.0, 36.0),
-            (39.0, 14.0, 7.0, 36.0),
-            (25.0, 29.0, 14.0, 6.0),
+            // Outer frame (16..48, stroke 6)
+            (16.0, 16.0, 32.0, 6.0),
+            (16.0, 42.0, 32.0, 6.0),
+            (16.0, 22.0, 6.0, 20.0),
+            (42.0, 22.0, 6.0, 20.0),
+            // Center square (28..36)
+            (28.0, 28.0, 8.0, 8.0),
         ];
         for (x, y, px) in img.enumerate_pixels_mut() {
             let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);

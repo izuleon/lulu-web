@@ -16,6 +16,7 @@ use crate::db::schema::*;
 pub struct SiteSettingsRow {
     pub brand_name: String,
     pub brand_sub: String,
+    pub favicon_svg: String,
     pub footer: String,
     pub active_theme: String,
     pub default_locale: String,
@@ -27,6 +28,7 @@ pub struct SiteSettingsContent<'a> {
     pub id: i32,
     pub brand_name: &'a str,
     pub brand_sub: &'a str,
+    pub favicon_svg: &'a str,
     pub footer: &'a str,
 }
 

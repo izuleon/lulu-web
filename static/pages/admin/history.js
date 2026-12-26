@@ -27,16 +27,16 @@ function row(r, isLatest) {
 }
 
 export async function renderHistory(area) {
-  area.innerHTML = '<section class="card hoopoe-card p-4"><p class="text-secondary mb-0">Loading history…</p></section>';
+  area.innerHTML = '<section class="card cms-card p-4"><p class="text-secondary mb-0">Loading history…</p></section>';
   let list;
   try {
     list = (await apiFetch('/api/admin/revisions')).data || [];
   } catch (err) {
     showError(err);
-    area.innerHTML = '<section class="card hoopoe-card p-4"><p class="text-danger mb-0">Could not load history.</p></section>';
+    area.innerHTML = '<section class="card cms-card p-4"><p class="text-danger mb-0">Could not load history.</p></section>';
     return;
   }
-  area.innerHTML = html`<section class="card hoopoe-card p-4">
+  area.innerHTML = html`<section class="card cms-card p-4">
     <h2 class="h5 mb-1">History</h2>
     <p class="small text-secondary mb-3">Every save is kept (newest first). Restoring creates a new save, so it can itself be undone.</p>
     ${raw(list.length

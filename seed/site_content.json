@@ -1,54 +1,54 @@
 {
   "brand": {
-    "name": "HOOPOE PICTURES",
-    "sub": "BORN FROM STORIES"
+    "name": "STUDIO NAME",
+    "sub": "PORTFOLIO & CREATIVE STUDIO"
   },
   "hero": {
-    "eyebrow": "Visual Storytelling & Portrait Studio (Jakarta, Indonesia)",
-    "title_line1": "HOOPOE",
-    "title_line2": "PICTURES",
-    "tagline": "Visual Born From Stories",
-    "description": "An exploration of identity, social roles, and human character through portrait photography crafted for public figures, institutions, and meaningful campaigns.",
+    "eyebrow": "Creative Direction & Visual Studio (City, Country)",
+    "title_line1": "STUDIO",
+    "title_line2": "NAME",
+    "tagline": "Crafted Visual Stories",
+    "description": "A clean, customizable portfolio template for studios, photographers, designers, and independent creatives. Replace this copy in the admin editor with your own story.",
     "primary_cta_text": "Explore Selected Works",
     "primary_cta_link": "#work",
-    "secondary_cta_text": "Let's Connect",
+    "secondary_cta_text": "Get in Touch",
     "secondary_cta_link": "#contact",
-    "image": "/uploads/545ebc0a-cce9-484d-8fa4-dfe53e1848f1.png"
+    "image": "/static/shared/img/sample-portrait.svg"
   },
   "sections": [
     {
       "id": "about",
       "section_type": "about",
-      "nav_label": "About Us",
+      "nav_label": "About",
       "label": "About Us",
-      "title": "Every face carries an unwritten narrative shaped by place, culture, and daily life.",
+      "title": "A clear headline that summarizes what your studio does and who you work with.",
       "lead": "",
       "paragraphs": [
-        "Portrait photography, at its core, is a lens to understand human identity, emotional expression, and the subtle roles individuals play within the spaces they inhabit.",
-        "Through a thoughtful and observant approach, we look beyond the surface to reveal authentic human realities. Each photograph is crafted to celebrate individual character while preserving a piece of broader culture, resulting in visual stories that are grounded, meaningful, and timeless."
+        "Use this section to introduce your background, approach, and the kind of work you focus on. Keep it concise and grounded in what matters most to your clients.",
+        "Every section on this page can be edited, reordered, or replaced directly from the built-in admin panel without touching code."
       ],
-      "process_label": "What We Execute",
+      "process_label": "How We Work",
       "process_title": "Our Process",
       "process": [
         {
           "num": "01",
-          "title": "Research",
-          "description": "Conducting research on existing visuals, cultural context, and human dynamics to gain deep insights into the subject and align the narrative with the client goals and messaging."
+          "title": "Discovery",
+          "description": "Understanding your goals, audience, and project scope through an initial briefing and reference review."
         },
         {
           "num": "02",
-          "title": "Planning",
-          "description": "Engaging in close discussion to present concept-driven portrait solutions grounded in human context, alongside detailed schedules, styling, and production planning."
+          "title": "Concept & Planning",
+          "description": "Translating the brief into a clear creative direction, timeline, and production plan."
         },
         {
           "num": "03",
-          "title": "Development",
-          "description": "Bringing portrait concepts and production plans to life, keeping every step on schedule to deliver high-quality, story-driven, and aesthetic visuals."
+          "title": "Production",
+          "description": "Executing the work with care and consistency, keeping communication open at every milestone."
         },
         {
           "num": "04",
-          "title": "Feedback & Review",
-          "description": "Gathering feedback and evaluations on the process and deliverables, conducting a final review so every detail is optimized and aligned with expectations."
+          "title": "Delivery & Review",
+          "description": "Refining final deliverables based on feedback and preparing assets ready for launch."
         }
       ],
       "work_categories": [],
@@ -61,7 +61,7 @@
       "nav_label": "Work",
       "label": "Selected Works",
       "title": "Work & Portfolio",
-      "lead": "Select any project to open a detailed view covering context, visual approach, and production deliverables.",
+      "lead": "Select any project to open a detailed view covering context, visual approach, and deliverables.",
       "paragraphs": [],
       "process_label": "",
       "process_title": "",
@@ -72,153 +72,78 @@
           "label": "All Projects"
         },
         {
-          "id": "campaign",
-          "label": "Campaign & Documentary"
+          "id": "editorial",
+          "label": "Editorial & Campaign"
         },
         {
           "id": "portrait",
-          "label": "Personal & Executive Portrait"
+          "label": "Portrait"
         },
         {
-          "id": "event",
-          "label": "Event & Institutional"
+          "id": "commercial",
+          "label": "Commercial & Event"
         }
       ],
       "works": [
         {
-          "id": "what-if-pangan-sehat",
-          "category": "campaign",
-          "tag": "Campaign & Advocacy",
-          "title": "What If? Campaign \"Pangan Sehat\"",
-          "summary": "A satirical visual critique of commercial advertising for products high in sugar, salt, and fat, exhibited at JIPFEST.",
-          "cover_image": "/uploads/6b47d190-5519-4516-ae2f-59ea661d72cf.jpeg",
-          "modal_image": "/uploads/e5804dd3-05bd-40c5-bec8-f78b94aae2e8.jpeg",
+          "id": "sample-campaign-project",
+          "category": "editorial",
+          "tag": "Campaign",
+          "title": "Sample Campaign Project",
+          "summary": "A placeholder campaign case study demonstrating card layout, category filtering, and modal detail view.",
+          "cover_image": "/static/shared/img/sample-landscape.svg",
+          "modal_image": "/static/shared/img/sample-landscape.svg",
           "modal_images": [],
-          "details": "A satirical visual critique of commercial advertising for products high in sugar, salt, and fat, exhibited at Jakarta International Photo Festival (JIPFEST).\n\nCheck out the full project at https://luluazmisalsabila.myportfolio.com/what-if",
-          "approach": "Editorial parody staging with controlled studio lighting to mirror glossy commercial food campaigns while surfacing the underlying health advocacy message.",
-          "deliverables": "Exhibition prints, campaign key visuals, digital advocacy assets",
-          "year": "2024",
-          "client": "Pangan Sehat Campaign / JIPFEST"
+          "details": "Replace this description with the full story behind your project, including goals, challenges, and outcomes.\n\nYou can also link to an external write-up or press feature here.",
+          "approach": "Describe your creative direction, lighting or design system, and production choices.",
+          "deliverables": "Key visuals, print assets, digital campaign kit",
+          "year": "2026",
+          "client": "Example Client A"
         },
         {
-          "id": "ek-lime-factory-calendar",
-          "category": "campaign",
-          "tag": "Industrial Documentary",
-          "title": "EK Lime Factory Calendar",
-          "summary": "Documenting nearly six decades of traditional lime production in Tasikmalaya and the loyal workers behind it.",
-          "cover_image": "/uploads/2ba3ef3e-0fbd-4825-a504-38b237a4094b.jpeg",
-          "modal_image": "/uploads/5414501e-2d54-415e-908b-4841d73b7ed5.png",
-          "modal_images": [],
-          "details": "Documenting nearly six decades of traditional lime production in Tasikmalaya and the loyal workers behind it.\n\nCheck out the full project at https://luluazmisalsabila.myportfolio.com/ek-lime-factory",
-          "approach": "On-location environmental portraiture and documentary storytelling working with natural light, dust, and industrial textures.",
-          "deliverables": "12-month corporate calendar, documentary archive, worker portraits",
-          "year": "2024",
-          "client": "EK Lime Factory"
-        },
-        {
-          "id": "forum-indonesia-muda",
-          "category": "event",
-          "tag": "Event & Speaker Portrait",
-          "title": "National Training: Forum Indonesia Muda",
-          "summary": "Documenting the national training event and capturing speaker portraits for reports and social media content.",
-          "cover_image": "/uploads/6df501cc-f424-46af-bb3a-0f790294079c.png",
-          "modal_image": "/uploads/0cc06165-ced1-43f7-bc75-9f3caafe67de.png",
-          "modal_images": [],
-          "details": "Documenting the national training event and capturing speaker portraits for reports and social media content.\n\nCheck out the full project at https://luluazmisalsabila.myportfolio.com/ek-lime-factory",
-          "approach": "Fast-paced event coverage paired with a portable backstage portrait setup for speakers and keynote guests.",
-          "deliverables": "Event documentation, speaker portrait suite, social media selects",
-          "year": "2024",
-          "client": "Forum Indonesia Muda"
-        },
-        {
-          "id": "putri-melta-sari",
+          "id": "sample-portrait-series",
           "category": "portrait",
-          "tag": "Portrait Case Study",
-          "title": "Putri Melta Sari",
-          "summary": "A detail-oriented portrait study expressing a genuine, grounded sustainability narrative without over-signaling.",
-          "cover_image": "/uploads/cec42e94-da83-4814-ae48-9c7e6ae34018.jpeg",
-          "modal_image": "/uploads/28806878-9b02-4d02-ab46-daa8f9066dd8.jpeg",
+          "tag": "Portrait Series",
+          "title": "Sample Portrait Series",
+          "summary": "A vertical portrait placeholder showcasing how 4:5 imagery adapts in the grid and detail page.",
+          "cover_image": "/static/shared/img/sample-portrait.svg",
+          "modal_image": "/static/shared/img/sample-portrait.svg",
           "modal_images": [],
-          "details": "A detail-oriented portrait study expressing a genuine, grounded sustainability narrative without over-signaling.\n\nCheck out the full project at https://luluazmisalsabila.myportfolio.com/environmental-activist",
-          "approach": "Natural tones, quiet framing, and thoughtful wardrobe direction to reflect authenticity and calm conviction.",
-          "deliverables": "Editorial portrait series, personal branding assets",
-          "year": "2024",
-          "client": "Putri Melta Sari"
+          "details": "Use this entry to highlight a personal branding shoot, editorial portrait series, or character study.",
+          "approach": "Minimal framing, natural tones, and consistent styling across subjects.",
+          "deliverables": "Editorial portrait library, high-resolution selects",
+          "year": "2026",
+          "client": "Example Client B"
         },
         {
-          "id": "la-ode-safiul-akbar",
-          "category": "campaign",
-          "tag": "F&B & Documentary",
-          "title": "TJINERE",
-          "summary": "A documentary series inside an 1890 Dutch-era house in Tasikmalaya, capturing the daily craft, food, and unpretentious charm of Kedai Tjinere.",
-          "cover_image": "/uploads/88cb046c-413b-425c-a90c-6bb71831a65c.jpeg",
-          "modal_image": "/uploads/d98b2fc6-d602-4623-b434-5f131a214b40.jpeg",
+          "id": "sample-documentary-story",
+          "category": "editorial",
+          "tag": "Documentary",
+          "title": "Sample Documentary Story",
+          "summary": "Long-form visual storytelling placeholder highlighting location work and narrative structure.",
+          "cover_image": "/static/shared/img/sample-landscape.svg",
+          "modal_image": "/static/shared/img/sample-landscape.svg",
           "modal_images": [],
-          "details": "Run by Irwan Nuryadi and Wife in a restored 1890 Dutch-era home near Simpang Lima, Tasikmalaya, Kedai Tjinere serves artisan noodles, coffee, tea, and desserts made fresh each day. Beginning with dough prepared in the morning before opening, especially for their signature Mie Godog, which often sells out before closing. This 2025 documentary project captures the space, kitchen rhythm, and everyday warmth of a modest shop loved by locals from all walks of life.\n\nCheck out the full project at https://luluazmisalsabila.myportfolio.com/tjinere",
-          "approach": "Observational on-location coverage moving from blue hour through evening service, pairing available ambient light with clean, directional fill to preserve vintage architectural details, kitchen motion, and food texture without staging away the shop's natural pace.",
-          "deliverables": "Exterior & interior stills, kitchen documentary series, environmental staff portraits, food & serving shots, retouched digital assets",
+          "details": "Share the background of the community, brand, or space documented in this project.",
+          "approach": "Observational coverage blending ambient light with intentional composition.",
+          "deliverables": "Documentary archive, publication selects, exhibition prints",
           "year": "2025",
-          "client": "Kedai Tjinere (@kedai.tjinere)"
+          "client": "Example Client C"
         },
         {
-          "id": "disya-arinda",
-          "category": "portrait",
-          "tag": "Professional Portrait",
-          "title": "Disya Arinda",
-          "summary": "High-resolution images versatile for various crop sizes and multi-platform media use.",
-          "cover_image": "/uploads/ecd2cf5e-6640-4726-a03b-1511700cf976.png",
-          "modal_image": "/uploads/4eb9a7f6-ceb3-448f-99f2-ae14223aa2ea.png",
+          "id": "sample-event-coverage",
+          "category": "commercial",
+          "tag": "Event & Institutional",
+          "title": "Sample Event Coverage",
+          "summary": "Example project entry for conferences, launches, or institutional documentation.",
+          "cover_image": "/static/shared/img/sample-landscape.svg",
+          "modal_image": "/static/shared/img/sample-portrait.svg",
           "modal_images": [],
-          "details": "High-resolution images versatile for various crop sizes and multi-platform media use.",
-          "approach": "Composed with generous negative space and clean backgrounds to adapt smoothly across banners, squares, and vertical formats.",
-          "deliverables": "High-resolution multi-crop portrait library",
-          "year": "2024",
-          "client": "Disya Arinda"
-        },
-        {
-          "id": "ust-adriano-rusfi",
-          "category": "portrait",
-          "tag": "Stock Portrait Session",
-          "title": "Ust. Adriano Rusfi",
-          "summary": "One photoshoot session with multiple outfit changes—each styled to fit personality or public role.",
-          "cover_image": "/uploads/7e33d614-bbab-4aa4-9f22-7a6198f5dcd5.png",
-          "modal_image": "/uploads/ae66b537-745f-479d-9aa2-9296ab109bcd.png",
-          "modal_images": [],
-          "details": "One photoshoot session with multiple outfit changes, each styled to fit personality or public role.",
-          "approach": "Structured shot list maximizing lighting setups and wardrobe transitions within a single efficient studio session.",
-          "deliverables": "Multi-outfit stock portrait library for digital and print media",
-          "year": "2024",
-          "client": "Ust. Adriano Rusfi"
-        },
-        {
-          "id": "institut-ibu-profesional",
-          "category": "event",
-          "tag": "Institutional Documentation",
-          "title": "Institut Ibu Profesional",
-          "summary": "Community and institutional event documentation reinforcing authentic organizational storytelling.",
-          "cover_image": "/uploads/38ea67a1-3b12-4f34-a683-5c926c02e3ae.png",
-          "modal_image": "/uploads/567993f8-66e4-47cd-86ea-fd483f1809c0.png",
-          "modal_images": [],
-          "details": "Community and institutional event documentation reinforcing authentic organizational storytelling.",
-          "approach": "Candid, observational coverage highlighting genuine community moments and organizational identity.",
-          "deliverables": "Full event photo archive, publication selects",
-          "year": "2024",
-          "client": "Institut Ibu Profesional"
-        },
-        {
-          "id": "dr-surya-kresnanda",
-          "category": "portrait",
-          "tag": "Leadership",
-          "title": "Elite Circle",
-          "summary": "Leadership and executive coaching portraiture crafted for personal branding and program materials.",
-          "cover_image": "/uploads/10871a14-de8a-4e01-bc23-51fdb108f342.png",
-          "modal_image": "/uploads/5163702e-0faf-45df-9d36-b7b467882eaf.png",
-          "modal_images": [],
-          "details": "Leadership and executive coaching portraiture crafted for personal branding and program materials.",
-          "approach": "Tailored executive lighting and clean editorial styling suited for coaching programs, web banners, and keynote decks.",
-          "deliverables": "Personal branding portrait suite, program marketing visuals",
-          "year": "2024",
-          "client": "Elite Circle"
+          "details": "Summarize the event schedule, key moments captured, and how the images were delivered and used.",
+          "approach": "Fast-moving documentary coverage paired with an on-site portrait corner for speakers and guests.",
+          "deliverables": "Event photo archive, speaker portraits, social media selects",
+          "year": "2025",
+          "client": "Example Client D"
         }
       ],
       "services": []
@@ -229,7 +154,7 @@
       "nav_label": "Services",
       "label": "Services",
       "title": "What We Offer",
-      "lead": "Tailored visual production across individual portraiture, public advocacy campaigns, corporate documentation, and long-form storytelling.",
+      "lead": "Outline your core services, packages, or capabilities so prospective clients know how to work with you.",
       "paragraphs": [],
       "process_label": "",
       "process_title": "",
@@ -239,59 +164,39 @@
       "services": [
         {
           "num": "01",
-          "title": "Personal Portrait",
-          "description": "Individual portraiture for personal branding, public figures, and multi-style portfolios."
+          "title": "Service One",
+          "description": "Short description of your first core offering and who it is best suited for."
         },
         {
           "num": "02",
-          "title": "Campaign",
-          "description": "Story-driven imagery for social advocacy, public communication, and thematic campaigns."
+          "title": "Service Two",
+          "description": "Short description of your second offering, deliverables, or typical format."
         },
         {
           "num": "03",
-          "title": "Company Profile",
-          "description": "Documentation of workspaces, team culture, and organizational visual identity."
+          "title": "Service Three",
+          "description": "Short description of your third offering for teams, brands, or institutions."
         },
         {
           "num": "04",
-          "title": "Annual Report",
-          "description": "Editorial and corporate photography crafted for institutional annual reports."
-        },
-        {
-          "num": "05",
-          "title": "Stock Photo",
-          "description": "Original, brand-aligned image libraries built for ongoing digital and print use."
-        },
-        {
-          "num": "06",
-          "title": "BOD",
-          "description": "Executive and board-of-directors portraits with composed, authoritative lighting."
-        },
-        {
-          "num": "07",
-          "title": "Employee / ID Card",
-          "description": "Consistent, natural, high-volume employee portrait sessions for organizations."
-        },
-        {
-          "num": "08",
-          "title": "Documentary",
-          "description": "Visual narratives capturing communities, traditions, industrial spaces, and live events."
+          "title": "Service Four",
+          "description": "Short description of your fourth offering, custom commissions, or retainers."
         }
       ]
     }
   ],
   "contact": {
-    "label": "Let's Contact",
+    "label": "Contact",
     "title": "Let's Connect",
-    "lead": "Reach out to discuss your project brief, visual direction, and production schedule directly with Hoopoe Pictures.",
-    "cta_text": "Send a Message via WhatsApp",
-    "cta_link": "https://wa.me/62895320005454",
-    "location": "Tanjung Barat, South Jakarta",
-    "phone_display": "+62 895-3200-05454",
-    "phone_link": "https://wa.me/62895320005454",
-    "email": "daffa.sahmillah@gmail.com",
-    "instagram_handle": "@hoopoe.pictures",
-    "instagram_link": "https://instagram.com/hoopoe.pictures"
+    "lead": "Reach out to discuss your project brief, timeline, and availability.",
+    "cta_text": "Get in Touch",
+    "cta_link": "mailto:hello@example.com",
+    "location": "City, Country",
+    "phone_display": "+1 (555) 010-0000",
+    "phone_link": "tel:+15550100000",
+    "email": "hello@example.com",
+    "instagram_handle": "@yourstudio",
+    "instagram_link": "https://example.com"
   },
-  "footer": "© 2026 Hoopoe Pictures — Visual Born From Stories. Portrait & Visual Storytelling Studio, Jakarta."
+  "footer": "© 2026 Studio Name — Portfolio & Creative Studio."
 }

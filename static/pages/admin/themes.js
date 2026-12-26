@@ -51,16 +51,16 @@ function card(t, active) {
 }
 
 export async function renderThemes(area) {
-  area.innerHTML = '<section class="card hoopoe-card p-4"><p class="text-secondary mb-0">Loading themes…</p></section>';
+  area.innerHTML = '<section class="card cms-card p-4"><p class="text-secondary mb-0">Loading themes…</p></section>';
   let data;
   try {
     data = (await apiFetch('/api/admin/themes')).data;
   } catch (err) {
     showError(err);
-    area.innerHTML = '<section class="card hoopoe-card p-4"><p class="text-danger mb-0">Could not load themes.</p></section>';
+    area.innerHTML = '<section class="card cms-card p-4"><p class="text-danger mb-0">Could not load themes.</p></section>';
     return;
   }
-  area.innerHTML = html`<section class="card hoopoe-card p-4">
+  area.innerHTML = html`<section class="card cms-card p-4">
     <h2 class="h5 mb-1">Theme</h2>
     <p class="small text-secondary mb-3">Changes the look of the public site instantly. Content is not affected.</p>
     <div class="row g-3">${raw(data.themes.map((t) => card(t, data.active)).join(''))}</div>

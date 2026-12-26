@@ -60,6 +60,7 @@ webp = "0.3"
 # Only needed for the one-off SQLite -> Postgres cutover (`export-sqlite`).
 # Drop this (and the feature) once production runs on Postgres.
 rusqlite = { version = "0.32", features = ["bundled"], optional = true }
+roxmltree = "0.20"
 
 [features]
 default = ["legacy-sqlite"]

@@ -1,6 +1,6 @@
 {
-  "name": "Hoopoe Pictures",
-  "short_name": "Hoopoe",
+  "name": "Portfolio Studio",
+  "short_name": "Portfolio",
   "icons": [
     { "src": "/static/shared/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/static/shared/img/icon-192.png", "sizes": "192x192", "type": "image/png" },

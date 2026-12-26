@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use rocket::http::ContentType;
+use rocket::http::{ContentType, Header};
 use rocket::response::content::RawHtml;
 use rocket::response::Redirect;
 use rocket::{get, routes, Route, State};
@@ -32,6 +32,7 @@ pub fn routes() -> Vec<Route> {
         styleguide,
         styleguide_login,
         history_preview,
+        favicon,
         sitemap,
         robots
     ]
@@ -347,10 +348,22 @@ pub async fn work_detail(
 pub async fn admin_page(
     tpl: &State<Templates>,
     themes: &State<ThemeState>,
+    db: Db,
 ) -> Result<RawHtml<String>, AppError> {
+    let brand_name = db
+        .run(content::load_or_placeholder)
+        .await
+        .map(|c| c.brand.name)
+        .unwrap_or_default();
+    let site_name = if brand_name.trim().is_empty() {
+        "Portfolio Studio".to_string()
+    } else {
+        brand_name
+    };
     let mut ctx = tera::Context::new();
     ctx.insert("theme", &themes.active());
     ctx.insert("locale", DEFAULT_LOCALE);
+    ctx.insert("site_name", &site_name);
     let types: Vec<_> = SECTION_TYPES.iter().map(|t| t.key).collect();
     ctx.insert("section_types", &types);
     Ok(RawHtml(tpl.render("pages/admin.html.tera", &ctx)?))
@@ -437,6 +450,45 @@ pub async fn history_preview(
     let banner = format!("Preview of revision #{id} — this is not the live site.");
     let html = render_home(tpl, cfg, themes.active(), &snap, &index, Some(banner))?;
     Ok(RawHtml(html))
+}
+
+/// Safe SVG response with strict CSP so inline SVGs cannot execute scripts.
+#[derive(rocket::Responder)]
+#[response(status = 200)]
+pub struct SvgResponse {
+    body: String,
+    content_type: ContentType,
+    csp: Header<'static>,
+    nosniff: Header<'static>,
+    cache: Header<'static>,
+}
+
+/// `GET /favicon.svg` — custom SVG from the DB, or the default static icon.
+#[get("/favicon.svg")]
+pub async fn favicon(cfg: &State<AppConfig>, db: Db) -> Result<SvgResponse, AppError> {
+    let custom = db
+        .run(crate::db::repo::settings::favicon_svg)
+        .await?
+        .unwrap_or_default();
+    let trimmed = custom.trim();
+    let body = if !trimmed.is_empty() && content::validate_favicon_svg(trimmed).is_ok() {
+        trimmed.to_string()
+    } else {
+        let path = cfg.static_dir.join("shared/img/favicon.svg");
+        rocket::tokio::fs::read_to_string(path)
+            .await
+            .unwrap_or_else(|_| include_str!("../../static/shared/img/favicon.svg").to_owned())
+    };
+    Ok(SvgResponse {
+        body,
+        content_type: ContentType::SVG,
+        csp: Header::new(
+            "Content-Security-Policy",
+            "sandbox; default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'",
+        ),
+        nosniff: Header::new("X-Content-Type-Options", "nosniff"),
+        cache: Header::new("Cache-Control", "no-cache"),
+    })
 }
 
 /// `GET /sitemap.xml` — home + every `/work/<slug>`.

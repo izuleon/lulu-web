@@ -294,13 +294,13 @@ mod tests {
         );
     }
 
-    // Regression: a DB error during login must NOT accept the old default
-    // password ("hoopoe-admin") or any other.
+    // Regression: a DB error during login must NOT accept a default
+    // password or any other.
     #[test]
     fn db_error_during_login_never_accepts_a_password() {
         let mut repo = Fake::with_admin("right-password");
         repo.fail = true;
-        for pw in ["hoopoe-admin", "right-password", ""] {
+        for pw in ["old-default-admin", "right-password", ""] {
             let res = login(&mut repo, "admin", pw, 7, Utc::now());
             assert!(
                 matches!(

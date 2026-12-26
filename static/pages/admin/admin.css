@@ -32,7 +32,7 @@ body.page-admin {
   width: 220px;
 }
 
-.page-admin .hoopoe-card {
+.page-admin .cms-card {
   border-radius: var(--radius-panel);
 }
 

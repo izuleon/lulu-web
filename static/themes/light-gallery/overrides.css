@@ -1,7 +1,7 @@
 /* Light Gallery — component tweaks (uses tokens only). */
 
 /* Cards sit on the page with a soft shadow instead of a heavy border. */
-.hoopoe-card {
+.cms-card {
   box-shadow: 0 1px 2px var(--color-overlay-border);
 }
 

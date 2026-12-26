@@ -8,8 +8,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Hoopoe Pictures — CMS Admin</title>
-  <link rel="icon" href="/static/shared/img/favicon.svg" type="image/svg+xml" />
+  <title>{{ site_name }} — CMS Admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   {%- for font in theme.fonts %}
@@ -28,9 +28,9 @@
 
   <!-- Login -->
   <div class="min-vh-100 d-none align-items-center justify-content-center p-3" id="loginView">
-    <div class="card hoopoe-card admin-login p-4">
+    <div class="card cms-card admin-login p-4">
       <div class="card-body">
-        <h1 class="h4 mb-1 admin-login-title">HOOPOE CMS</h1>
+        <h1 class="h4 mb-1 admin-login-title">{{ site_name | upper }} CMS</h1>
         <p class="text-secondary small mb-4">Sign in to manage portfolio content, sections, services, and contact details.</p>
         <form id="loginForm" novalidate>
           <div class="mb-3">
@@ -53,7 +53,7 @@
     <header class="topbar sticky-top py-2 px-3 px-md-4">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-3">
-          <span class="topbar-brand">HOOPOE PICTURES CMS</span>
+          <span class="topbar-brand">{{ site_name | upper }} CMS</span>
           <a href="/" target="_blank" rel="noopener" class="btn btn-sm btn-ghost rounded-pill">View Site ↗</a>
           <a href="/admin/styleguide" target="_blank" rel="noopener" class="btn btn-sm btn-ghost rounded-pill d-none d-md-inline-block">Styleguide ↗</a>
         </div>
@@ -85,7 +85,7 @@
   <!-- Add section modal (options come from static/sections/registry.js) -->
   <div class="modal fade" id="addSectionModal" tabindex="-1" aria-labelledby="addSectionTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content hoopoe-card">
+      <div class="modal-content cms-card">
         <div class="modal-header">
           <h2 class="modal-title h6 mb-0" id="addSectionTitle">Add Dynamic Section (Max 10)</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -98,7 +98,7 @@
   <!-- Change password modal -->
   <div class="modal fade" id="pwModal" tabindex="-1" aria-labelledby="pwTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content hoopoe-card">
+      <div class="modal-content cms-card">
         <div class="modal-header">
           <h2 class="modal-title h6 mb-0" id="pwTitle">Change Admin Password</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

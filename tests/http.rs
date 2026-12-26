@@ -212,6 +212,37 @@ fn login_is_rate_limited() {
 }
 
 #[test]
+fn favicon_save_validate_and_reset() {
+    let app = app_or_skip!();
+    seed_minimal(&app.db);
+    login_as_admin(&app.client);
+    let mut content = get_content(&app.client);
+    let icon = r#"<svg xmlns="http://www.w3.org/2000/svg"><circle r="8"/></svg>"#;
+    content["brand"]["favicon_svg"] = icon.into();
+    assert_eq!(put_content(&app.client, &content).0, Status::Ok);
+    assert_eq!(get_content(&app.client)["brand"]["favicon_svg"], icon);
+    content["brand"]["favicon_svg"] = "<svg>".into();
+    assert_eq!(put_content(&app.client, &content).0, Status::BadRequest);
+    let response = app.client.get("/favicon.svg").dispatch();
+    assert_eq!(response.content_type(), Some(ContentType::SVG));
+    assert!(response
+        .headers()
+        .get("Content-Security-Policy")
+        .any(|h| h.contains("sandbox")));
+    assert_eq!(response.into_string().unwrap(), icon);
+    content["brand"]["favicon_svg"] = "".into();
+    assert_eq!(put_content(&app.client, &content).0, Status::Ok);
+    assert_eq!(
+        app.client
+            .get("/favicon.svg")
+            .dispatch()
+            .into_string()
+            .unwrap(),
+        include_str!("../static/shared/img/favicon.svg")
+    );
+}
+
+#[test]
 fn save_validates_and_creates_revisions() {
     let app = app_or_skip!();
     seed_minimal(&app.db);
@@ -389,7 +420,7 @@ fn tiny_png() -> Vec<u8> {
 }
 
 fn multipart(filename: &str, bytes: &[u8]) -> (ContentType, Vec<u8>) {
-    let boundary = "X-HOOPOE-BOUNDARY";
+    let boundary = "X-CMS-BOUNDARY";
     let mut body = Vec::new();
     body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\nContent-Type: application/octet-stream\r\n\r\n").as_bytes());
     body.extend_from_slice(bytes);

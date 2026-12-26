@@ -36,7 +36,7 @@
     <div class="row g-3" id="workGrid-{{ sec_idx }}">
       {%- for w in sec.works %}
       <div class="col-12 col-md-6 col-lg-4 work-col" data-category="{{ w.category }}">
-        <article class="card hoopoe-card work-card h-100 p-3" data-work-index="{{ loop.index0 }}">
+        <article class="card cms-card work-card h-100 p-3" data-work-index="{{ loop.index0 }}">
           <div class="card-body d-flex flex-column justify-content-between p-2">
             <div>
               {%- if w.cover_image %}

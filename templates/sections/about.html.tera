@@ -31,7 +31,7 @@
     <div class="row g-3">
       {%- for step in sec.process %}
       <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card hoopoe-card h-100 p-3">
+        <div class="card cms-card h-100 p-3">
           <div class="card-body p-2">
             <div class="card-num mb-2">{{ step.num }}</div>
             <h3 class="h5 mb-2">{{ step.title }}</h3>

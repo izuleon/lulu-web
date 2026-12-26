@@ -127,6 +127,7 @@ diesel::table! {
         id -> Int4,
         brand_name -> Text,
         brand_sub -> Text,
+        favicon_svg -> Text,
         footer -> Text,
         active_theme -> Text,
         default_locale -> Text,

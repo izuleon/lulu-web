@@ -7,6 +7,14 @@ use diesel::PgConnection;
 use super::{DbResult, SettingsRepo};
 use crate::db::schema::site_settings::dsl as s;
 
+/// Read only the browser icon without loading the portfolio.
+pub(crate) fn favicon_svg(conn: &mut PgConnection) -> DbResult<Option<String>> {
+    Ok(s::site_settings
+        .select(s::favicon_svg)
+        .first(conn)
+        .optional()?)
+}
+
 impl SettingsRepo for PgConnection {
     fn active_theme(&mut self) -> DbResult<Option<String>> {
         Ok(s::site_settings

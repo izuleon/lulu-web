@@ -1,7 +1,7 @@
-# Dark Studio — the original Hoopoe Pictures look (default theme).
+# Dark Studio — the default dark portfolio theme.
 name = "Dark Studio"
-description = "Near-black canvas, white accents, Inter throughout. The original look."
-author = "Hoopoe Pictures"
+description = "Near-black canvas, white accents, Inter throughout. The default look."
+author = "Built-in"
 color_scheme = "dark"           # sets data-bs-theme on <html>
 preview = "preview.svg"
 fonts = [

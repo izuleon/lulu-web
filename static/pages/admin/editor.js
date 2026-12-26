@@ -11,12 +11,12 @@ import { SECTION_TYPES, itemFactory, newSection } from '../../sections/registry.
 import { wireframeBox, input, textarea } from './fields.js';
 import { MAX_SECTIONS, getPath, setDirty, setPath, state, tabForPath } from './state.js';
 import { renderContactEditor } from './static-sections/contact.js';
-import { renderHeroEditor } from './static-sections/hero.js';
+import { faviconPreviewSrc, renderHeroEditor } from './static-sections/hero.js';
 import { uploadFile } from './uploads.js';
 import { renderHistory } from './history.js';
 import { renderThemes } from './themes.js';
 
-const BACKUP_KEY = 'hoopoe-unsaved-content';
+const BACKUP_KEY = 'cms-unsaved-content';
 let pills = null;
 let addSectionModal = null;
 
@@ -76,7 +76,7 @@ function sectionEditor(idx) {
       ${raw(textarea('Section Lead', `${p}.lead`, sec.lead))}
     </div>`;
   const body = type ? type.module.renderEditor(sec, idx) : html`<p class="text-danger">Unknown section type.</p>`;
-  return html`<section class="card hoopoe-card p-4">${raw(header)}${raw(type ? wireframeBox(type.wireframe) : '')}${raw(common)}${raw(body)}</section>`;
+  return html`<section class="card cms-card p-4">${raw(header)}${raw(type ? wireframeBox(type.wireframe) : '')}${raw(common)}${raw(body)}</section>`;
 }
 
 export function renderEditor() {
@@ -201,6 +201,8 @@ export async function save() {
   try {
     const res = await apiFetch(url, { method: 'PUT', body: state.content });
     state.content = res.data.content; // includes generated slugs
+    const icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.href = '/favicon.svg?v=' + res.data.revision_id;
     clearFieldErrors();
     setDirty(false);
     localStorage.removeItem(BACKUP_KEY);
@@ -293,6 +295,10 @@ export function initEditor() {
       t.classList.remove('is-invalid');
     }
     setDirty(true);
+    if (t.dataset.path === 'brand.favicon_svg') {
+      const img = document.getElementById('faviconPreview');
+      if (img) img.src = faviconPreviewSrc(t.value);
+    }
     if (t.dataset.rerender === 'tabs') renderTabs();
   });
   area.addEventListener('change', (e) => {

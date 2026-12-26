@@ -16,7 +16,7 @@ const wireframe = `
 
 export function renderContactEditor(c) {
   const k = c.contact;
-  return html`<section class="card hoopoe-card p-4">
+  return html`<section class="card cms-card p-4">
     <h2 class="h5 mb-3">Contact &amp; Footer <span class="type-badge ms-2">Static Bottom</span></h2>
     ${raw(wireframeBox(wireframe))}
     <div class="row g-3">

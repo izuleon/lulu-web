@@ -2,7 +2,7 @@
 # swapping a theme folder changes the whole look without touching templates.
 name = "Light Gallery"
 description = "Warm off-white gallery walls, ink-black type, serif headings."
-author = "Hoopoe Pictures"
+author = "Built-in"
 color_scheme = "light"
 preview = "preview.svg"
 fonts = [

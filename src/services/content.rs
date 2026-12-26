@@ -160,6 +160,70 @@ pub fn is_safe_image_url(s: &str) -> bool {
     lower.starts_with("https://") || lower.starts_with("http://")
 }
 
+/// Validate a small static SVG. An empty value selects the bundled icon.
+pub(crate) fn validate_favicon_svg(value: &str) -> Result<(), &'static str> {
+    if value.len() > 64 * 1024 {
+        return Err("Favicon must be at most 64 KiB.");
+    }
+    let svg = value.trim();
+    if svg.is_empty() {
+        return Ok(());
+    }
+    let doc = roxmltree::Document::parse(svg).map_err(|_| "Enter valid SVG markup.")?;
+    let ns = "http://www.w3.org/2000/svg";
+    if !doc.root_element().has_tag_name((ns, "svg")) {
+        return Err("Use an SVG root with the http://www.w3.org/2000/svg namespace.");
+    }
+    for node in doc.descendants() {
+        if node.is_pi() {
+            return Err("Remove XML processing instructions.");
+        }
+        if !node.is_element() {
+            continue;
+        }
+        if node.tag_name().namespace() != Some(ns)
+            || !matches!(
+                node.tag_name().name(),
+                "svg"
+                    | "g"
+                    | "path"
+                    | "rect"
+                    | "circle"
+                    | "ellipse"
+                    | "line"
+                    | "polygon"
+                    | "polyline"
+                    | "title"
+                    | "desc"
+                    | "defs"
+                    | "use"
+                    | "symbol"
+                    | "clipPath"
+                    | "mask"
+                    | "linearGradient"
+                    | "radialGradient"
+                    | "stop"
+                    | "style"
+                    | "text"
+                    | "tspan"
+                    | "pattern"
+            )
+        {
+            return Err("Use a static SVG with shapes, text or gradients.");
+        }
+        for attr in node.attributes() {
+            let name = attr.name().to_ascii_lowercase();
+            if name.starts_with("on")
+                || name == "base"
+                || (name == "href" && !attr.value().starts_with('#'))
+            {
+                return Err("Remove event handlers and external links from the SVG.");
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Checks every rule and returns **all** problems at once. Field names are
 /// dotted paths matching the admin form (`sections.1.works.0.slug`).
 pub fn validate(c: &SiteContent) -> Result<(), ValidationError> {
@@ -202,6 +266,9 @@ pub fn validate(c: &SiteContent) -> Result<(), ValidationError> {
     );
     if !c.contact.email.is_empty() && !c.contact.email.contains('@') {
         v.add("contact.email", "Enter a valid email address.");
+    }
+    if let Err(msg) = validate_favicon_svg(&c.brand.favicon_svg) {
+        v.add("brand.favicon_svg", msg);
     }
 
     for (path, text) in long_texts(c) {
@@ -356,6 +423,24 @@ pub fn seed_if_empty<R: ContentRepo + ?Sized>(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn favicon_validation() {
+        for valid in [" ", include_str!("../../static/shared/img/favicon.svg")] {
+            assert!(super::validate_favicon_svg(valid).is_ok());
+        }
+        for child in [
+            "<script/>",
+            "<path onclick='x'/>",
+            "<foreignObject/>",
+            "<use href='https://example.org'/>",
+            "<g>",
+        ] {
+            let svg = format!("<svg xmlns='http://www.w3.org/2000/svg'>{child}</svg>");
+            assert!(super::validate_favicon_svg(&svg).is_err());
+        }
+        assert!(super::validate_favicon_svg(&" ".repeat(65537)).is_err());
+    }
+
     use super::*;
     use crate::db::repo::DbResult;
     use crate::models::{DynamicSection, WorkCategory};
