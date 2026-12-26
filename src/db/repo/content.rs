@@ -155,6 +155,7 @@ impl ContentRepo for PgConnection {
                 name: settings.brand_name,
                 sub: settings.brand_sub,
                 favicon_svg: settings.favicon_svg,
+                favicon_url: settings.favicon_url,
             },
             hero: hero_row.map(hero_from_row).unwrap_or_default(),
             sections: sections_out,
@@ -181,6 +182,7 @@ fn write_singletons(conn: &mut PgConnection, c: &SiteContent) -> DbResult<()> {
         brand_name: &c.brand.name,
         brand_sub: &c.brand.sub,
         favicon_svg: &c.brand.favicon_svg,
+        favicon_url: &c.brand.favicon_url,
         footer: &c.footer,
     };
     diesel::insert_into(site_settings::table)
@@ -191,6 +193,7 @@ fn write_singletons(conn: &mut PgConnection, c: &SiteContent) -> DbResult<()> {
             site_settings::brand_name.eq(excluded(site_settings::brand_name)),
             site_settings::brand_sub.eq(excluded(site_settings::brand_sub)),
             site_settings::favicon_svg.eq(excluded(site_settings::favicon_svg)),
+            site_settings::favicon_url.eq(excluded(site_settings::favicon_url)),
             site_settings::footer.eq(excluded(site_settings::footer)),
         ))
         .execute(conn)?;

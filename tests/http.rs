@@ -212,6 +212,45 @@ fn login_is_rate_limited() {
 }
 
 #[test]
+fn uploaded_favicon_can_be_switched_and_reset() {
+    let app = app_or_skip!();
+    seed_minimal(&app.db);
+    login_as_admin(&app.client);
+    let mut content = get_content(&app.client);
+    let mut previous = String::new();
+    for name in ["first.png", "second.png"] {
+        let (ct, body) = multipart(name, &tiny_png());
+        let uploaded = json(
+            app.client
+                .post("/api/admin/upload")
+                .header(ct)
+                .body(body)
+                .dispatch(),
+        );
+        let url = uploaded["data"]["url"].as_str().unwrap();
+        assert_ne!(url, previous);
+        content["brand"]["favicon_url"] = url.into();
+        let (status, result) = put_content(&app.client, &content);
+        assert_eq!(status, Status::Ok, "{result}");
+        assert_eq!(get_content(&app.client)["brand"]["favicon_url"], url);
+        for path in ["/", "/admin"] {
+            let html = app.client.get(path).dispatch().into_string().unwrap();
+            assert!(
+                html.contains(&format!(r#"rel="icon" href="{url}""#)),
+                "{path}"
+            );
+        }
+        previous = url.to_owned();
+    }
+    content["brand"]["favicon_url"] = "https://example.org/icon.png".into();
+    assert_eq!(put_content(&app.client, &content).0, Status::BadRequest);
+    content["brand"]["favicon_url"] = "".into();
+    assert_eq!(put_content(&app.client, &content).0, Status::Ok);
+    let html = app.client.get("/").dispatch().into_string().unwrap();
+    assert!(html.contains(r#"rel="icon" href="/favicon.svg""#));
+}
+
+#[test]
 fn favicon_save_validate_and_reset() {
     let app = app_or_skip!();
     seed_minimal(&app.db);

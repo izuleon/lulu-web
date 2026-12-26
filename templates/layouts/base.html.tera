@@ -29,7 +29,7 @@
   <meta name="twitter:card" content="summary" />
   {%- endif %}
   <meta name="twitter:title" content="{{ meta.title }}" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="{% if brand.favicon_url %}{{ brand.favicon_url }}{% else %}/favicon.svg{% endif %}" />
   <link rel="apple-touch-icon" href="/static/shared/img/apple-touch-icon.png" />
   <link rel="manifest" href="/static/site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />

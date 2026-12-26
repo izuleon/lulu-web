@@ -103,3 +103,30 @@ test('styleguide renders every section type', async ({ page }) => {
     await expect(page.locator(`.${cls}`).first()).toBeAttached();
   }
 });
+
+test('upload, replace and reset the favicon', async ({ page, context }) => {
+  await login(page);
+  const pub = await context.newPage();
+  const preview = page.locator('#faviconPreview');
+  const save = page.locator('[data-action="save"]');
+  let previous = await preview.getAttribute('src');
+  for (const color of ['red', 'blue']) {
+    await page.locator('#faviconFile').setInputFiles({
+      name: 'logo.svg',
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="${color}"/></svg>`),
+    });
+    await expect(preview).not.toHaveAttribute('src', previous);
+    await expect(preview).toHaveAttribute('src', /^\/uploads\/originals\/.*\.png$/);
+    previous = await preview.getAttribute('src');
+    await save.click();
+    await expect(page.locator('#dirtyBadge')).toBeHidden();
+    await pub.goto('/');
+    await expect(pub.locator('link[rel="icon"]')).toHaveAttribute('href', previous);
+  }
+  await page.getByRole('button', { name: 'Use default', exact: true }).click();
+  await save.click();
+  await expect(page.locator('#dirtyBadge')).toBeHidden();
+  await pub.reload();
+  await expect(pub.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+});

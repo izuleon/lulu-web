@@ -20,14 +20,10 @@ const wireframe = `
     <div class="wf-box d-flex align-items-center justify-content-center">Hero Portrait<br><span class="opacity-75">4:5 Image</span></div>
   </div>`;
 
-export function faviconPreviewSrc(svg) {
-  const trimmed = (svg || '').trim();
-  if (!trimmed) return '/static/shared/img/favicon.svg';
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`;
-}
-
 export function renderHeroEditor(c) {
-  const previewSrc = faviconPreviewSrc(c.brand.favicon_svg);
+  const previewSrc = c.brand.favicon_url || (c.brand.favicon_svg
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(c.brand.favicon_svg)}`
+    : '/static/shared/img/favicon.svg');
   return html`<section class="card cms-card p-4">
     <h2 class="h5 mb-3">Brand &amp; Hero <span class="type-badge ms-2">Static Top</span></h2>
     ${raw(wireframeBox(wireframe))}
@@ -35,12 +31,15 @@ export function renderHeroEditor(c) {
       ${raw(input('Brand Name', 'brand.name', c.brand.name))}
       ${raw(input('Brand Subtitle', 'brand.sub', c.brand.sub))}
       <div class="col-12">
-        <label class="form-label d-flex align-items-center gap-2" for="faviconSvgInput">
-          <img id="faviconPreview" src="${previewSrc}" alt="" width="24" height="24" class="rounded border bg-body-tertiary" />
-          <span>Tab Icon (SVG)</span>
-        </label>
-        <textarea id="faviconSvgInput" class="form-control font-monospace small" rows="4" data-path="brand.favicon_svg" placeholder="&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 64 64&quot;&gt;...&lt;/svg&gt;">${c.brand.favicon_svg || ''}</textarea>
-        <div class="form-text">Paste static SVG markup (up to 64 KiB) for the browser tab. Clear this field and save to restore the default icon.</div>
+        <label class="form-label" for="faviconFile">Favicon</label>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <img id="faviconPreview" src="${previewSrc}" alt="Favicon preview" width="40" height="40" class="rounded border bg-body-tertiary" />
+          <input type="file" id="faviconFile" class="form-control w-auto mw-100" data-upload="brand.favicon_url"
+            accept=".ico,.png,.svg,.jpg,.jpeg,.webp" aria-describedby="faviconHelp" />
+          ${raw(c.brand.favicon_url || c.brand.favicon_svg
+            ? '<button type="button" class="btn btn-ghost" data-action="reset-favicon">Use default</button>' : '')}
+        </div>
+        <div class="form-text" id="faviconHelp">Choose an ICO, PNG, SVG, JPEG or WebP logo, then save changes. Square images work best.</div>
       </div>
       ${raw(input('Hero Eyebrow', 'hero.eyebrow', c.hero.eyebrow, { col: 'col-12' }))}
       ${raw(input('Hero Title Line 1', 'hero.title_line1', c.hero.title_line1))}

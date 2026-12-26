@@ -267,6 +267,15 @@ pub fn validate(c: &SiteContent) -> Result<(), ValidationError> {
     if !c.contact.email.is_empty() && !c.contact.email.contains('@') {
         v.add("contact.email", "Enter a valid email address.");
     }
+    let icon = &c.brand.favicon_url;
+    if !icon.is_empty()
+        && !icon
+            .strip_prefix("/uploads/originals/")
+            .and_then(|file| file.strip_suffix(".png"))
+            .is_some_and(|stem| uuid::Uuid::parse_str(stem).is_ok())
+    {
+        v.add("brand.favicon_url", "Choose an uploaded favicon.");
+    }
     if let Err(msg) = validate_favicon_svg(&c.brand.favicon_svg) {
         v.add("brand.favicon_svg", msg);
     }

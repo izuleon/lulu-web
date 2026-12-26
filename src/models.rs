@@ -40,6 +40,9 @@ pub struct BrandContent {
     /// Optional inline SVG markup served at `/favicon.svg`. Empty = default static icon.
     #[serde(default)]
     pub favicon_svg: String,
+    /// URL of the uploaded browser icon, empty for the legacy or default icon.
+    #[serde(default)]
+    pub favicon_url: String,
 }
 
 /// Static hero section at the top of the home page.
@@ -237,6 +240,7 @@ impl SiteContent {
         SiteContent {
             brand: BrandContent {
                 favicon_svg: String::new(),
+                favicon_url: String::new(),
                 name: "STUDIO NAME".into(),
                 sub: "PORTFOLIO & CREATIVE STUDIO".into(),
             },
@@ -265,6 +269,9 @@ impl SiteContent {
     /// duplicates and empty strings are skipped).
     pub fn image_urls(&self) -> Vec<&str> {
         let mut out = Vec::new();
+        if !self.brand.favicon_url.is_empty() {
+            out.push(self.brand.favicon_url.as_str());
+        }
         if !self.hero.image.is_empty() {
             out.push(self.hero.image.as_str());
         }

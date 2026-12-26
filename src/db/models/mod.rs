@@ -17,6 +17,7 @@ pub struct SiteSettingsRow {
     pub brand_name: String,
     pub brand_sub: String,
     pub favicon_svg: String,
+    pub favicon_url: String,
     pub footer: String,
     pub active_theme: String,
     pub default_locale: String,
@@ -29,6 +30,7 @@ pub struct SiteSettingsContent<'a> {
     pub brand_name: &'a str,
     pub brand_sub: &'a str,
     pub favicon_svg: &'a str,
+    pub favicon_url: &'a str,
     pub footer: &'a str,
 }
 

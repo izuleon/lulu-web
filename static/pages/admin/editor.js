@@ -11,12 +11,13 @@ import { SECTION_TYPES, itemFactory, newSection } from '../../sections/registry.
 import { wireframeBox, input, textarea } from './fields.js';
 import { MAX_SECTIONS, getPath, setDirty, setPath, state, tabForPath } from './state.js';
 import { renderContactEditor } from './static-sections/contact.js';
-import { faviconPreviewSrc, renderHeroEditor } from './static-sections/hero.js';
-import { uploadFile } from './uploads.js';
+import { renderHeroEditor } from './static-sections/hero.js';
+import { faviconPng, uploadFile } from './uploads.js';
 import { renderHistory } from './history.js';
 import { renderThemes } from './themes.js';
 
 const BACKUP_KEY = 'cms-unsaved-content';
+let faviconPending = false;
 let pills = null;
 let addSectionModal = null;
 
@@ -174,6 +175,12 @@ const actions = {
     else setPath(state.content, d.path, ['']);
     changed();
   },
+  'reset-favicon': () => {
+    if (faviconPending) return;
+    state.content.brand.favicon_url = '';
+    state.content.brand.favicon_svg = '';
+    changed();
+  },
   save: () => save(),
 };
 
@@ -196,13 +203,14 @@ function applyFieldErrors(fields) {
 }
 
 export async function save() {
+  if (faviconPending) return showToast('Wait for the favicon upload to finish.', 'err');
   const note = el('saveNote').value.trim();
   const url = `/api/admin/content${note ? `?note=${encodeURIComponent(note)}` : ''}`;
   try {
     const res = await apiFetch(url, { method: 'PUT', body: state.content });
     state.content = res.data.content; // includes generated slugs
     const icon = document.querySelector('link[rel="icon"]');
-    if (icon) icon.href = '/favicon.svg?v=' + res.data.revision_id;
+    if (icon) icon.href = state.content.brand.favicon_url || '/favicon.svg?v=' + res.data.revision_id;
     clearFieldErrors();
     setDirty(false);
     localStorage.removeItem(BACKUP_KEY);
@@ -245,10 +253,17 @@ async function handleUpload(inputEl) {
   if (!files.length) return;
   const single = inputEl.dataset.upload;
   const append = inputEl.dataset.uploadAppend;
+  const favicon = single === 'brand.favicon_url';
+  if (favicon) {
+    if (faviconPending) return;
+    faviconPending = true;
+    inputEl.disabled = true;
+  }
   let ok = 0;
   for (const file of files) {
     try {
-      const url = await uploadFile(file);
+      const url = await uploadFile(favicon ? await faviconPng(file) : file);
+      if (favicon) state.content.brand.favicon_svg = '';
       if (single) setPath(state.content, single, url);
       else {
         const list = getPath(state.content, append) || [];
@@ -259,6 +274,10 @@ async function handleUpload(inputEl) {
     } catch (err) {
       showError(err);
     }
+  }
+  if (favicon) {
+    faviconPending = false;
+    inputEl.disabled = false;
   }
   inputEl.value = '';
   if (ok) {
@@ -295,10 +314,6 @@ export function initEditor() {
       t.classList.remove('is-invalid');
     }
     setDirty(true);
-    if (t.dataset.path === 'brand.favicon_svg') {
-      const img = document.getElementById('faviconPreview');
-      if (img) img.src = faviconPreviewSrc(t.value);
-    }
     if (t.dataset.rerender === 'tabs') renderTabs();
   });
   area.addEventListener('change', (e) => {

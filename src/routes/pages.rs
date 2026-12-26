@@ -350,20 +350,21 @@ pub async fn admin_page(
     themes: &State<ThemeState>,
     db: Db,
 ) -> Result<RawHtml<String>, AppError> {
-    let brand_name = db
+    let brand = db
         .run(content::load_or_placeholder)
         .await
-        .map(|c| c.brand.name)
+        .map(|c| c.brand)
         .unwrap_or_default();
-    let site_name = if brand_name.trim().is_empty() {
+    let site_name = if brand.name.trim().is_empty() {
         "Portfolio Studio".to_string()
     } else {
-        brand_name
+        brand.name.clone()
     };
     let mut ctx = tera::Context::new();
     ctx.insert("theme", &themes.active());
     ctx.insert("locale", DEFAULT_LOCALE);
     ctx.insert("site_name", &site_name);
+    ctx.insert("brand", &brand);
     let types: Vec<_> = SECTION_TYPES.iter().map(|t| t.key).collect();
     ctx.insert("section_types", &types);
     Ok(RawHtml(tpl.render("pages/admin.html.tera", &ctx)?))

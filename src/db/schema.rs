@@ -128,6 +128,7 @@ diesel::table! {
         brand_name -> Text,
         brand_sub -> Text,
         favicon_svg -> Text,
+        favicon_url -> Text,
         footer -> Text,
         active_theme -> Text,
         default_locale -> Text,
